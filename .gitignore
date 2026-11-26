@@ -1,0 +1,7 @@
+node_modules/
+artifacts/
+shots/
+.taste-skill/
+.sites-runtime/
+.sites-checkout/
+*.log

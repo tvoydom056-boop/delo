@@ -1,0 +1,15 @@
+{
+  "tool": "built-in image_gen",
+  "prompt": "Create a production UI ASSET ATLAS, NOT an app screenshot. One wide panoramic raster image with FIVE EXACTLY EQUAL VERTICAL COLUMNS, flush edge to edge, no gaps, no borders, no labels, no text, no numbers, no lettering. Target aspect 5:2, five equal panels each with a tall portrait composition. All five panels have identical width and height and their main face/form is centered in its own column.\nThe art is original, inspired by the expressive, psychological oil-painted portrait aesthetic of Disco Elysium: confident visible impasto, worn charcoal and slate-blue, bone ivory, muted rust red and antique ochre. No neon or glossy 3D. Strong forms readable even as small UI portraits. Dark moody edge backgrounds, no scenery stretching across panels, clear separation through each panel's own paint ground.\nColumn 1 (0–20%): an ORIGINAL fictional adult male explorer with short dark wavy hair, light stubble, thoughtful face, olive jacket and rust shirt. A humane expressive original character portrait, no specific existing game character.\nColumn 2 (20–40%), Attention: a surreal human face with one sharply illuminated eye and slate-blue concentric brush forms symbolizing quiet focus.\nColumn 3 (40–60%), Communication: two abstract expressive faces in profile, warm rust and ivory, gestural paint marks between them suggesting conversation, no letters.\nColumn 4 (60–80%), Craft: an intense original artisan looking downward, hands thoughtfully arranging small geometric forms, ochre and steel grey, human mastery rather than a computer screenshot.\nColumn 5 (80–100%), Body: an expressive human torso/figure in movement, charcoal, muted crimson and ochre, humane life energy, no weapons or medical diagrams.\nUse the same visual finish and lighting value range across all panels. Every panel is independently usable as a character or skill portrait when shown with CSS background-position at 0%,25%,50%,75%,100%. No UI elements and absolutely no typography.",
+  "source": "C:\\Users\\daatva\\.codex\\generated_images\\01a21998-2111-71d0-bd04-4040a9c51e9a\\exec-85872f28-c044-4a16-b877-180b989cbc93.png",
+  "asset": "dist/assets/portrait-atlas.jpg",
+  "encoding": "JPEG quality 90, original geometry preserved",
+  "panels": [
+    "Персонаж",
+    "Внимание",
+    "Общение",
+    "Мастерство",
+    "Тело"
+  ]
+}
+
