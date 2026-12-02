@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { withLegacyPractices } from './helpers/legacy-practices.mjs';
 import { initialState, transition, validState, totalXp, periodStats, dayKey, ROUTES } from '../dist/state.mjs';
 
 const now = '2026-11-28T08:00:00Z';
@@ -14,7 +15,7 @@ function act(state, action, time = now) {
 const stats = state => periodStats(state, { startDay: dayKey(now), endDay: dayKey(now) });
 
 test('daily voice completion saves its result, next step and actual minutes in one revision', () => {
-  const before = initialState(now);
+  const before = withLegacyPractices(initialState(now));
   const state = act(before, { type: 'complete', taskId: 'walk', note: 'Прошёл новый маршрут', url: '', nextStep: 'Завтра пройти через парк', actualMinutes: 20, durationSource: 'manual' });
   assert.equal(state.revision, before.revision + 1);
   assert.equal(state.completions.length, 1);
@@ -33,7 +34,7 @@ test('daily voice completion saves its result, next step and actual minutes in o
 });
 
 test('invalid daily result, URL, next step or time rejects completion without XP or mutation', () => {
-  const state = initialState(now), before = JSON.stringify(state);
+  const state = withLegacyPractices(initialState(now)), before = JSON.stringify(state);
   for (const changes of [
     { note: 'ab' }, { note: 'x'.repeat(3001) }, { note: null },
     { url: 'javascript:alert(1)' }, { url: 'not a URL' }, { url: 123 },
@@ -64,7 +65,7 @@ test('next-step-only completion creates a neutral result and preserves the task 
 
 test('blank legacy completions retain their original behavior without a journal entry', () => {
   for (const fields of [{}, { note: '', url: '', nextStep: '', actualMinutes: 20, durationSource: 'manual' }]) {
-    const state = act(initialState(now), { type: 'complete', taskId: 'walk', ...fields });
+    const state = act(withLegacyPractices(initialState(now)), { type: 'complete', taskId: 'walk', ...fields });
     assert.equal(state.journal.length, 0);
     assert.equal(state.completions.length, 1);
     assert.equal(state.revision, 1);
@@ -73,7 +74,7 @@ test('blank legacy completions retain their original behavior without a journal 
 });
 
 test('undo and repeat reuse the daily journal, preserve its result and synchronize updated time', () => {
-  let state = act(initialState(now), { type: 'complete', taskId: 'walk', note: 'Прошёл маршрут', url: 'https://example.com/walk', nextStep: 'Выбрать новый маршрут', actualMinutes: 20 });
+  let state = act(withLegacyPractices(initialState(now)), { type: 'complete', taskId: 'walk', note: 'Прошёл маршрут', url: 'https://example.com/walk', nextStep: 'Выбрать новый маршрут', actualMinutes: 20 });
   const first = state.journal[0];
   state = act(state, { type: 'undo', taskId: 'walk' });
   assert.equal(totalXp(state), 0);
@@ -95,7 +96,7 @@ test('undo and repeat reuse the daily journal, preserve its result and synchroni
 });
 
 test('a repeated completion cannot double XP or append another result', () => {
-  const state = act(initialState(now), { type: 'complete', taskId: 'walk', note: 'Прогулка завершена', actualMinutes: 20 });
+  const state = act(withLegacyPractices(initialState(now)), { type: 'complete', taskId: 'walk', note: 'Прогулка завершена', actualMinutes: 20 });
   const result = transition(state, { type: 'complete', taskId: 'walk', note: 'Ещё одна отметка', actualMinutes: 30 }, later);
   assert.equal(result.ok, false);
   assert.equal(result.state, state);
@@ -106,7 +107,7 @@ test('a repeated completion cannot double XP or append another result', () => {
 });
 
 test('the next daily occurrence has its own result and completion', () => {
-  let state = act(initialState(now), { type: 'complete', taskId: 'walk', note: 'Первый маршрут', actualMinutes: 20 });
+  let state = act(withLegacyPractices(initialState(now)), { type: 'complete', taskId: 'walk', note: 'Первый маршрут', actualMinutes: 20 });
   state = act(state, { type: 'complete', taskId: 'walk', note: '', url: 'https://example.com/second-route', actualMinutes: 15 }, tomorrow);
   assert.equal(state.journal.length, 2);
   assert.equal(state.completions.length, 2);

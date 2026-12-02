@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { withLegacyPractices } from './helpers/legacy-practices.mjs';
 import { initialState, upgradeState, validState, transition, earnedXp, skillXp, developmentPoints, exportBackup, parseBackup, loadProgress, STORAGE_KEY } from '../dist/state.mjs';
 
 const now = new Date('2026-11-29T13:00:00Z');
 const work = value => `codex-work:${value.repeat(64)}`;
 const result = (changes = {}) => ({ format: 'lichnoe-delo.activity-result', version: 1, sourceRevision: 1, sourceWorkId: work('a'), date: '2026-11-29', title: 'Готовый результат поручения', actor: 'agent', status: 'eligible', reason: 'verified_artifact', completedAt: '2026-11-29T12:00:00Z', evidenceIds: [`codex:${'b'.repeat(32)}`], aliases: [`event:${'c'.repeat(64)}`, `artifact-version:${'d'.repeat(64)}`], proof: { kind: 'local-artifact', artifactIds: [`artifact:${'e'.repeat(64)}`], observedAt: '2026-11-29T12:10:00Z' }, ...changes });
 function originalProfile() {
-  let state = initialState(new Date('2026-11-20T10:00:00Z'));
+  let state = withLegacyPractices(initialState(new Date('2026-11-20T10:00:00Z')));
   for (let day = 24; day <= 29; day++) {
     const saved = transition(state, { type: 'complete', taskId: 'project' }, new Date(`2026-11-${day}T10:00:00Z`));
     assert.equal(saved.ok, true); state = saved.state;

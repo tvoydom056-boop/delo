@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { withLegacyPractices } from './helpers/legacy-practices.mjs';
 import * as domain from '../dist/state.mjs';
 
 const now = '2026-11-27T08:00:00Z';
@@ -44,7 +45,7 @@ function legacyState() {
 }
 
 function linkedPractice() {
-  let state = act(domain.initialState(now), { type: 'complete', taskId: 'project', day: today });
+  let state = act(withLegacyPractices(domain.initialState(now)), { type: 'complete', taskId: 'project', day: today });
   return act(state, { type: 'save-journal', id: 'linked-time', day: today, completionKey: `${today}:project`, note, actualMinutes: 17, durationSource: 'manual' });
 }
 
@@ -258,7 +259,7 @@ test('completed chapter snapshots survive undo and a repeated route grants no ex
 });
 
 test('unrelated tasks do not satisfy practice gates and undo before review relocks repeat', () => {
-  let state = openChapter();
+  let state = withLegacyPractices(openChapter());
   state = act(state, attempt('chapter-1', 'baseline'), instant(1));
   state = act(state, { type: 'complete', taskId: 'project', day: today }, instant(2));
   assert.equal(domain.chapterProgress(state, 'chapter-1').practiceCount, 0);
@@ -391,7 +392,7 @@ test('legacy-only checks keep their point but cannot unlock a route title or a n
 });
 
 test('journal records actual time once and never substitutes planned time or awards XP', () => {
-  let state = act(domain.initialState(now), { type: 'complete', taskId: 'project', day: today });
+  let state = act(withLegacyPractices(domain.initialState(now)), { type: 'complete', taskId: 'project', day: today });
   assert.equal(state.completions[0].plannedMinutes, 25);
   assert.equal(state.completions[0].actualMinutes, null);
   let stats = domain.periodStats(state, { startDay: today, endDay: today });
@@ -456,7 +457,7 @@ test('an explicit duration on repeated completion synchronizes the existing link
 });
 
 test('standalone notes add known minutes, not heatmap completions; orphaned links add no time', () => {
-  let state = act(domain.initialState(now), { type: 'save-journal', id: 'standalone', day: today, note, actualMinutes: 12, durationSource: 'manual' });
+  let state = act(withLegacyPractices(domain.initialState(now)), { type: 'save-journal', id: 'standalone', day: today, note, actualMinutes: 12, durationSource: 'manual' });
   let cell = domain.calendarDays(state, { endDay: today, days: 1 })[0];
   assert.equal(cell.count, 0);
   assert.equal(cell.xp, 0);
@@ -503,7 +504,7 @@ test('calendar counts completions and excludes demo XP from activity and totals'
 });
 
 test('weekly comparison waits for fourteen completed observation days and uses equal windows', () => {
-  let state = domain.initialState('2026-11-13T08:00:00Z');
+  let state = withLegacyPractices(domain.initialState('2026-11-13T08:00:00Z'));
   for (const day of ['2026-11-13', '2026-11-20', '2026-11-26']) {
     state = act(state, { type: 'complete', taskId: 'project', day }, `${day}T09:00:00Z`);
   }

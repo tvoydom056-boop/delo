@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { withLegacyPractices } from './helpers/legacy-practices.mjs';
 import { initialState, transition, validState, earnedXp } from '../dist/state.mjs';
 import { assistantContext, assistantPrompt, parseAssistantProposal, applyAssistantProposal } from '../dist/assistant-core.mjs';
 
@@ -79,7 +80,7 @@ test('assistant context exports only selected answers and the selected project h
 });
 
 test('context without a selected project does not disclose unrelated legacy tasks or journal', () => {
-  let state = initialState(now);
+  let state = withLegacyPractices(initialState(now));
   state = act(state, { type: 'complete', taskId: 'project' });
   state = act(state, { type: 'save-journal', id: 'private-legacy', completionKey: '2026-11-28:project', note: 'Личная запись вне выбранного дела' });
   const context = assistantContext(state);
@@ -222,7 +223,7 @@ test('profile suggestions require an existing source and preserve the original a
 });
 
 test('assistant edits are limited to uncompleted steps of their own project', () => {
-  let state = projectState();
+  let state = withLegacyPractices(projectState());
   state = act(state, projectAction());
   state = act(state, { ...taskAction(), xp: 15 });
   const update = { type: 'update-task', taskId: 'step-a', projectId: 'project-a', title: 'Уточнённый небольшой результат', skillId: 'craft', minutes: 10, kind: 'once' };

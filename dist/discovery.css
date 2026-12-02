@@ -4,6 +4,9 @@
 .discovery-card .inline-actions{margin-top:16px;flex-wrap:wrap}
 .discovery-card .button{width:auto;min-width:0;flex-shrink:1;white-space:normal;text-align:left}
 .discovery-card details{margin-top:14px}
+.discovery-strength{margin-top:20px;padding-top:16px;border-top:1px solid var(--line,#58625c)}
+.discovery-strength h3{margin:0 0 8px;font-size:23px}
+.discovery-strength p{margin:8px 0}
 .discovery-basis{border-left:2px solid var(--line,#58625c);padding-left:14px}
 .discovery-answers{margin:16px 0 0}
 .discovery-answers div+div{margin-top:16px}
@@ -23,4 +26,15 @@
 .cs-portrait-first .cs-identity{margin-bottom:0}
 .cs-all-skills>summary{font-family:var(--head);font-size:23px;cursor:pointer;padding:18px 0}
 .cs-all-skills .cs-board-heading{margin-top:12px}
+.welcome-screen{max-width:1080px;min-width:0}
+.welcome-header{max-width:64ch;margin-bottom:24px}
+.welcome-header h2{max-width:28ch;margin:0 0 16px;font-size:clamp(28px,3vw,40px);line-height:1.2;overflow-wrap:anywhere}
+.welcome-header p{margin:0;font-size:18px;line-height:1.5;overflow-wrap:anywhere}
+.welcome-paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.welcome-path{display:flex;flex-direction:column;min-width:0;padding:24px;border:1px solid var(--line,#58625c);border-top:3px solid var(--paper,#d5ceba);background:var(--surface,#222725)}
+.welcome-path h3{margin:0;font-size:26px}
+.welcome-path p{flex:1;margin:12px 0 24px;max-width:52ch;overflow-wrap:anywhere}
+.welcome-path .button{width:100%;margin-top:auto;text-align:center;justify-content:center;white-space:normal}
+.welcome-cycle{max-width:70ch;margin:20px 0 0;color:var(--muted,#c3beaf);font-size:15px;line-height:1.5}
+@media(max-width:600px){.welcome-header{margin-bottom:20px}.welcome-header h2{font-size:28px}.welcome-header p{font-size:16px}.welcome-paths{grid-template-columns:1fr;gap:12px}.welcome-path{padding:18px}.welcome-path h3{font-size:24px}.welcome-path p{margin:8px 0 16px}.welcome-cycle{margin-top:16px}}
 @media(max-width:600px){.discovery-card{padding:18px 14px}.discovery-card .inline-actions,.discovery-form .inline-actions{display:flex;flex-direction:column;align-items:stretch}.discovery-card .button,.discovery-form .button{width:100%}.discovery-quiet{align-items:stretch;flex-direction:column;gap:8px}.discovery-quiet .button{align-self:flex-start;width:auto}}

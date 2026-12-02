@@ -7,6 +7,22 @@ import { renderLifeHome } from '../dist/life-ui.mjs';
 const now = '2026-11-29T09:00:00Z';
 const wheel = state => renderLifeHome(state).match(/<svg class="life-wheel-svg"[\s\S]*?<\/svg>/)[0];
 
+test('sphere choices and goal come before the optional overview without duplicate controls', () => {
+  const state = initialState(now), before = JSON.stringify(state), html = renderLifeHome(state);
+  assert.ok(html.indexOf('class="life-sphere-choices"') < html.indexOf('id="life-selected-sphere"'));
+  assert.ok(html.indexOf('id="life-current-goal"') < html.indexOf('class="life-area-score"'));
+  assert.ok(html.indexOf('id="life-selected-sphere"') < html.indexOf('class="life-overview"'));
+  assert.match(html, /<details class="life-overview" data-life-overview>/);
+  assert.match(renderLifeHome(state, { lifeOverviewOpen: true }), /<details class="life-overview" data-life-overview open>/);
+  assert.equal((html.match(/class="life-sphere-buttons"/g) || []).length, 1);
+  assert.equal((html.match(/data-action="life-create-goal"/g) || []).length, 1);
+  assert.ok(html.indexOf('class="life-history"') < html.indexOf('data-action="life-snapshot"'));
+  assert.ok(html.includes('Сохранить оценки в истории'));
+  assert.ok(!html.includes('<h2 id="life-title">Сферы жизни</h2>'));
+  assert.ok(!html.includes('href="#life-current-goal"'), 'In-page anchors must not replace the SPA route');
+  assert.equal(JSON.stringify(state), before);
+});
+
 test('wheel labels use bounded symmetric slots while keeping the original centered scale', () => {
   const state = initialState(now), before = structuredClone(state), html = wheel(state);
   const slots = [...html.matchAll(/<foreignObject class="life-wheel-label(?: life-wheel-label-pole)?" x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"/g)].map(match => match.slice(1).map(Number));

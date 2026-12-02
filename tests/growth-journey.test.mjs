@@ -136,6 +136,6 @@ test('a project with several steps presents one primary record action', () => {
 
 test('the selected goal exposes the existing AI dialog as a secondary home action', () => {
   const html = renderSimpleHome(fixture());
-  assert.match(html, /class="text-button sh-link" data-action="open-assistant"[^>]*>Обсудить шаг с ИИ<\/button>/u);
+  assert.match(html, /class="text-button sh-link" data-action="open-assistant"[^>]*>Подготовить запрос для своего ИИ<\/button>/u);
   assert.equal((html.match(/class="button sh-primary"/gu) || []).length, 1);
 });

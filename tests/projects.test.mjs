@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { withLegacyPractices } from './helpers/legacy-practices.mjs';
 import { initialState, transition, upgradeState, validState, projectList, projectTasks, tasksForDay, isCompleted, totalXp, periodStats, dayKey, loadProgress, saveProgress, exportBackup, parseBackup, importProgress, STORAGE_KEY, V2_STORAGE_KEY, BACKUP_KEY } from '../dist/state.mjs';
 
 const now = '2026-11-28T08:00:00Z';
@@ -72,7 +73,7 @@ test('a newly created active project replaces a completed selection and stays se
 });
 
 test('invalid project results reject the entire operation without XP, journal or revision changes', () => {
-  const state = started(), before = JSON.stringify(state);
+  const state = withLegacyPractices(started()), before = JSON.stringify(state);
   for (const changes of [{ note: '' }, { note: 'ab' }, { note: '', url: 'javascript:alert(1)' }, { note: 'Работа готова', actualMinutes: -1 }, { note: 'Работа готова', actualMinutes: 2.5 }, { note: 'Работа готова', day: dayKey(tomorrow) }]) {
     const result = transition(state, { type: 'complete-project-step', taskId: step.id, ...changes }, now);
     assert.equal(result.ok, false);
@@ -100,7 +101,7 @@ test('same-day undo retains the project result and redo reuses its journal entry
 });
 
 test('daily project steps and legacy daily tasks still start a new occurrence tomorrow', () => {
-  let state = finish(started('daily'));
+  let state = finish(withLegacyPractices(started('daily')));
   assert.equal(isCompleted(state, step.id, tomorrow), false);
   assert.equal(tasksForDay(state, tomorrow).some(task => task.id === step.id), true);
   state = finish(state, { note: 'Следующая самостоятельная работа' }, tomorrow);
@@ -175,7 +176,7 @@ test('assistant receipts reject repeats and invalid batches without partial rece
 });
 
 test('a valid original v2 migrates into a new namespace without writing its source or BAT keys', () => {
-  const original = oldV2(act(act(initialState(now), { type: 'complete', taskId: 'walk' }), { type: 'save-answer', questionId: 'Q01', answer: { text: 'Работаю над личным проектом.' } }));
+  const original = oldV2(act(act(withLegacyPractices(initialState(now)), { type: 'complete', taskId: 'walk' }), { type: 'save-answer', questionId: 'Q01', answer: { text: 'Работаю над личным проектом.' } }));
   const raw = JSON.stringify(original);
   const memory = storage([[V2_STORAGE_KEY, raw], ['batschool-local-v1', 'unchanged BAT'], ['lichnoe-delo.progress.v3', 'another game']]);
   const loaded = loadProgress(memory, tomorrow);

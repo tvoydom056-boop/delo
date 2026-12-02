@@ -74,14 +74,16 @@ function durationValid(value) {
 }
 function emptyBase() { return Object.fromEntries(SKILLS.map(skill => [skill.id, 0])); }
 
+export const PRACTICE_TEMPLATES = [
+  { id: 'project', title: '25 минут над проектом', skillId: 'attention', xp: 20, minutes: 25 },
+  { id: 'walk', title: 'Прогулка 20 минут', skillId: 'body', xp: 10, minutes: 20 },
+  { id: 'explain', title: 'Объяснить новую идею', skillId: 'communication', xp: 15, minutes: 10 },
+];
+
 export function initialState(now = new Date()) {
   return upgradeState({
     version: 2, createdAt: new Date(now).toISOString(),
-    tasks: [
-      { id: 'project', title: '25 минут над проектом', skillId: 'attention', xp: 20, minutes: 25, custom: false, createdDay: dayKey(now), routeId: null, chapterId: null },
-      { id: 'walk', title: 'Прогулка 20 минут', skillId: 'body', xp: 10, minutes: 20, custom: false, createdDay: dayKey(now), routeId: null, chapterId: null },
-      { id: 'explain', title: 'Объяснить новую идею', skillId: 'communication', xp: 15, minutes: 10, custom: false, createdDay: dayKey(now), routeId: null, chapterId: null },
-    ],
+    tasks: [],
     completions: [], checks: {}, perks: [], activeTitle: null, goal: 'Закончить личный проект', legacyBase: emptyBase(),
     questionnaire: { version: QUESTIONNAIRE_VERSION, answers: {}, lastQuestion: 'Q01', mode: 'starter' },
     profile: null, chapters: [], attempts: [], journal: [],
@@ -259,7 +261,7 @@ export function transition(state, action, now = new Date()) {
       const project = state.projects.find(item => item.id === task?.projectId && item.status === 'active');
       const previous = state.journal.find(item => item.id === action.id);
       const activeRetry = previous?.attempt?.outcome === 'completed' && previous.attempt.taskId === task?.id && state.completions.some(item => `${item.day}:${item.taskId}` === previous.completionKey);
-      if (!task || !project || !projectStepAvailable(state, task) && !activeRetry) return reject('Выбери доступный шаг активного дела.');
+      if (!task || !project || !projectStepAvailable(state, task) && !activeRetry) return reject('Выбери доступный шаг цели в работе.');
       if (previous && (!previous.attempt || previous.attempt.taskId !== task.id || previous.attempt.projectId !== project.id || previous.attempt.outcome !== action.outcome)) return reject('Для нового исхода создай новую запись попытки.');
       const help = action.help ?? previous?.help ?? 'unknown';
       const executionMode = action.executionMode ?? previous?.attempt?.executionMode ?? 'unknown';
@@ -308,10 +310,10 @@ export function transition(state, action, now = new Date()) {
       if (action.day && action.day !== today) return reject('Наступил новый день. Обнови список перед отметкой задания.');
       const task = tasksForDay(state, now).find(item => item.id === action.taskId);
       if (!task) return reject('Задание не найдено или его глава пока недоступна.');
-      if (action.type === 'complete-project-step' && !task.projectId) return reject('Выбери шаг своего дела.');
-      if (task.projectId && !(state.projects || []).some(project => project.id === task.projectId && project.status === 'active')) return reject('Это дело завершено или отложено.');
+      if (action.type === 'complete-project-step' && !task.projectId) return reject('Выбери шаг своей цели.');
+      if (task.projectId && !(state.projects || []).some(project => project.id === task.projectId && project.status === 'active')) return reject('Эта цель завершена или отложена.');
       if (isCompleted(state, task.id, now)) return reject('Опыт за это задание сегодня уже начислен.');
-      if (!projectStepAvailable(state, task)) return reject('Сначала заверши текущую веху дела.');
+      if (!projectStepAvailable(state, task)) return reject('Сначала заверши текущую веху цели.');
       if (action.closeMilestone !== undefined && typeof action.closeMilestone !== 'boolean') return reject('Проверь отметку завершения вехи.');
       const milestone = action.closeMilestone ? currentProjectMilestone(state, task.projectId) : null;
       if (action.closeMilestone && (!task.milestoneId || milestone?.id !== task.milestoneId)) return reject('Завершить можно текущую веху связанного шага.');
@@ -411,7 +413,7 @@ export function transition(state, action, now = new Date()) {
       const projects = previous ? state.projects.map(item => item === previous ? project : item) : [...(state.projects || []), project];
       const activeSelection = projects.some(item => item.id === state.selectedProjectId && item.status === 'active');
       const selectedProjectId = project.status === 'active' && (!previous || !activeSelection) ? project.id : state.selectedProjectId || null;
-      return accept({ ...state, projects, selectedProjectId }, 'Дело сохранено.');
+      return accept({ ...state, projects, selectedProjectId }, 'Цель сохранена.');
     }
     case 'save-project-step-draft': {
       const task = state.tasks.find(item => item.id === action.taskId);
@@ -544,7 +546,7 @@ export function transition(state, action, now = new Date()) {
       if (!onlyFields(action, ['type', 'completionKey', 'reflection', 'nextStep', 'obstacle', 'difficulty']) || !isText(action.completionKey, 12, 220) || !validReflection(action.reflection) || Object.hasOwn(action, 'nextStep') && !isText(action.nextStep, 0, 500) || Object.hasOwn(action, 'obstacle') && !isText(action.obstacle, 0, 1000) || Object.hasOwn(action, 'difficulty') && !['unknown', 'easy', 'normal', 'hard'].includes(action.difficulty)) return reject('Проверь опору, ответы разбора и следующий шаг.');
       const completion = state.completions.find(item => `${item.day}:${item.taskId}` === action.completionKey);
       const previous = state.journal.find(item => item.completionKey === action.completionKey);
-      if (!completion?.projectId || !previous) return reject('Для разбора нужен сохранённый результат шага дела.');
+      if (!completion?.projectId || !previous) return reject('Для разбора нужен сохранённый результат шага цели.');
       const entry = { ...previous, reflection: { ...action.reflection, strength: action.reflection.strength === null ? null : action.reflection.strength.trim() },
         ...(Object.hasOwn(action, 'nextStep') ? { nextStep: action.nextStep.trim() } : {}),
         ...(Object.hasOwn(action, 'obstacle') ? { obstacle: action.obstacle.trim() } : {}),

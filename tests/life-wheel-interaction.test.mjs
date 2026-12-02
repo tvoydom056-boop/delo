@@ -41,6 +41,7 @@ function harness(state = fixture()) {
     render: () => { effects.push('render'); renderedStates.push(JSON.stringify(sandbox.state)); },
     notify: (message, error = false) => notifications.push({ message, error }),
     closeDialog: () => { dialog.open = false; effects.push('close'); },
+    window: { matchMedia: () => ({ matches: false }) },
     dialogShell: (title, subtitle, html) => { opened = { title, subtitle, html }; dialog.open = true; sandbox.dialogRevision = sandbox.state.revision; effects.push('open'); return true; },
     document: {
       addEventListener: (type, listener) => { assert.equal(listeners[type], undefined); listeners[type] = listener; },
@@ -109,26 +110,21 @@ test('collapsed advanced section retains raw blank name and enabled optional con
   assert.equal(JSON.stringify(state), before);
 });
 
-test('native wheel hit layers select nearest integer bands and zero belongs to the selected sphere', () => {
+test('wheel selects a sphere while only explicit controls can change its rating', async () => {
   const state = fixture(), before = JSON.stringify(state);
   const html = renderLifeHome(state, { lifeSphere: 'health' });
-  const hits = [...html.matchAll(/<path class="life-wheel-hit" d="([^"]+)" fill="transparent" data-action="life-wheel-rate" data-sphere="([^"]+)" data-value="(\d+)"/g)].map(match => ({ radius: Number(match[1].match(/A([\d.]+)/)?.[1]), sphere: match[2], value: Number(match[3]) }));
-  assert.equal(hits.length, 80);
-  for (const sphere of LIFE_SPHERES) {
-    const layers = hits.filter(hit => hit.sphere === sphere.id);
-    assert.deepEqual(layers.map(hit => hit.value), [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]);
-    for (let value = 1; value <= 10; value++) {
-      const visibleHit = layers.filter(hit => hit.radius >= value * 20.8).at(-1);
-      assert.equal(visibleHit?.value, value, `${sphere.id}: visual ring ${value} hits its own band`);
-    }
-    const boundary = 4.5 * 20.8;
-    assert.equal(layers.filter(hit => hit.radius >= boundary - .01).at(-1).value, 4);
-    assert.equal(layers.filter(hit => hit.radius >= boundary + .01).at(-1).value, 5);
-    assert.equal(layers[0].radius, 221);
-    assert.equal(layers.filter(hit => hit.radius >= 219).at(-1).value, 10);
-  }
-  assert.match(html, /<circle class="life-wheel-hit life-wheel-zero" cx="360" cy="320" r="10\.4"[^>]*data-sphere="health" data-value="0"/);
-  assert.ok(html.indexOf('life-wheel-zero') > html.lastIndexOf('<path class="life-wheel-hit"'));
+  const svg = html.match(/<svg class="life-wheel-svg"[\s\S]*?<\/svg>/)[0];
+  const hits = [...svg.matchAll(/<path class="life-wheel-hit" d="([^"]+)" fill="transparent" data-action="life-select" data-sphere="([^"]+)"/g)].map(match => ({ radius: Number(match[1].match(/A([\d.]+)/)?.[1]), sphere: match[2] }));
+  assert.deepEqual(hits.map(hit => hit.sphere), LIFE_SPHERES.map(sphere => sphere.id));
+  assert.ok(hits.every(hit => hit.radius === 221));
+  assert.ok(!svg.includes('data-action="life-wheel-rate"'));
+  assert.ok(!svg.includes('data-value='));
+  const app = harness();
+  await app.click({ action: 'life-select', sphere: 'health' });
+  assert.equal(app.sandbox.ui.lifeSphere, 'health');
+  assert.equal(app.savedRaw(), before);
+  assert.deepEqual(app.actions, []);
+  assert.deepEqual(app.notifications, []);
   const fill = html.match(/<path class="life-wheel-value" d="M360 320L([\d.-]+) ([\d.-]+)A([\d.]+) [\d.]+ 0 0 1 ([\d.-]+) ([\d.-]+)Z"/);
   assert.ok(fill, 'Saved rating has a visible sector');
   const rings = [...html.matchAll(/<circle cx="360" cy="320" r="([\d.]+)"/g)].map(match => Number(match[1]));
@@ -144,11 +140,11 @@ test('native wheel hit layers select nearest integer bands and zero belongs to t
   assert.equal(JSON.stringify(state), before);
 });
 
-test('actual pointer and inline keyboard handlers immediately save only the current rating without a modal', async () => {
-  for (const [value, tagName] of [['0', 'path'], ['5', 'path'], ['10', 'BUTTON'], ['', 'BUTTON']]) {
+test('actual inline rating buttons immediately save only the current rating without a modal', async () => {
+  for (const value of ['0', '5', '10', '']) {
     const app = harness(), before = app.savedRaw();
     app.sandbox.ui.lifeComparison = 'target';
-    await app.click({ action: 'life-wheel-rate', sphere: 'work', value }, tagName);
+    await app.click({ action: 'life-wheel-rate', sphere: 'work', value }, 'BUTTON');
     const saved = app.sandbox.state, previous = JSON.parse(before), expected = value === '' ? null : Number(value);
     assert.equal(saved.life.areas.work.score, expected);
     assert.deepEqual(app.actions, [{ type: 'life-rate', sphereId: 'work', score: expected }]);
@@ -178,7 +174,7 @@ test('inline controls expose one current score and ignore the removed comparison
   assert.deepEqual(buttons.filter(match => match[3] === 'true').map(match => match[1]), ['3']);
   assert.equal(new Set(buttons.map(match => match[2])).size, 12);
   assert.equal(buttons.at(-1)[2], 'life-rating-work-unknown');
-  assert.equal(buttons.at(-1)[4], 'Убрать оценку');
+  assert.equal(buttons.at(-1)[4], 'Не оценивал');
 });
 
 test('reselecting the same score is a no-op and invalid bands never open or save anything', async () => {

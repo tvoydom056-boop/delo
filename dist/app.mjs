@@ -1,9 +1,9 @@
-import { SKILLS, PERKS, ROUTES, QUESTIONS, STARTER_IDS, STORAGE_KEY, V2_STORAGE_KEY, LEGACY_STORAGE_KEY, BACKUP_KEY, initialState, upgradeState, validState, dayKey, skillXp, totalXp, earnedXp, demoXp, developmentPoints, tasksForDay, isCompleted, transition, loadProgress, activeChapters, routeChapter, chapterProgress, periodStats, timerSegmentSeconds, exportBackup, parseBackup } from './state.mjs';
-import { escape, dateLabel, routeName, options, routeOptions, criterionNames, helpNames, difficultyNames, safeLink, quietMode, chapterDay, renderProfileView, renderChecksView, renderJournalView } from './profile-ui.mjs';
+import { SKILLS, PERKS, ROUTES, QUESTIONS, PRACTICE_TEMPLATES, STARTER_IDS, STORAGE_KEY, V2_STORAGE_KEY, LEGACY_STORAGE_KEY, BACKUP_KEY, initialState, upgradeState, validState, dayKey, skillXp, totalXp, earnedXp, demoXp, developmentPoints, tasksForDay, isCompleted, transition, loadProgress, activeChapters, routeChapter, chapterProgress, periodStats, timerSegmentSeconds, exportBackup, parseBackup } from './state.mjs';
+import { escape, dateLabel, routeName, options, routeOptions, criterionNames, helpNames, difficultyNames, safeLink, quietMode, chapterDay, renderProfileView, renderSettingsView, renderChecksView, renderJournalView } from './profile-ui.mjs';
 import { renderDevelopmentView } from './development-ui.mjs';
 import { renderHelpButton, renderHelp } from './help-ui.mjs';
 import { voiceButton, attachVoice, toggleVoice, stopVoiceDraft, cancelVoice } from './voice-ui.mjs';
-import { renderProjects, projectForm, projectStepForm, projectResultForm, projectMilestoneOptions, projectAttemptFields } from './projects-ui.mjs';
+import { renderProjects, renderGoalsView, projectForm, projectStepForm, projectResultForm, projectMilestoneOptions, projectAttemptFields } from './projects-ui.mjs';
 import { assistantContext, assistantPrompt, parseAssistantProposal, applyAssistantProposal } from './assistant-core.mjs';
 import { assistantSetup, assistantReady, assistantProposalForm, assistantPreview, editedProposal, profileNotesView, assistantJournalChoices } from './assistant-ui.mjs';
 import { CHARACTER_SKILLS } from './character-catalog.mjs';
@@ -13,7 +13,7 @@ import { renderLifeHome, renderLifePortrait, lifeSphereForm, lifeFocusForm, life
 import { assessmentInstrument } from './assessment-catalog.mjs';
 import { assessmentRun, assessmentDraft } from './assessment-core.mjs';
 import { renderAssessmentHub, renderAssessmentRun, renderAssessmentResults, renderComputedProfile } from './assessment-ui.mjs';
-import { renderDiscovery, discoveryForm, discoveryStrengthForm } from './discovery-ui.mjs';
+import { renderWelcome, renderDiscovery, discoveryForm, discoveryStrengthForm } from './discovery-ui.mjs';
 import { DISCOVERY_FIELDS } from './discovery-core.mjs';
 import { projectAttemptView } from './attempt-core.mjs';
 import { journeyModel } from './journey-core.mjs';
@@ -50,7 +50,7 @@ let progressChannel = null;
 try { if (typeof BroadcastChannel !== 'undefined') progressChannel = new BroadcastChannel(STORAGE_KEY); } catch {}
 let pendingProposal = null;
 let pendingAssistantContext = null;
-const pages = ['home', 'life', 'practice', 'learning', 'profile', 'path', 'checks', 'journal'];
+const pages = ['home', 'goals', 'settings', 'life', 'practice', 'learning', 'profile', 'path', 'checks', 'journal'];
 const currentPage = () => { const next = learningPage(location.hash || '#home'); return pages.includes(next) ? next : 'home'; };
 let page = currentPage();
 let displayedDay = dayKey();
@@ -59,7 +59,7 @@ let selectedTask = null;
 let focusPractice = false;
 let migrationBackupAvailable = false;
 try { migrationBackupAvailable = typeof await progressStore.readLegacy() === 'string'; } catch {}
-const ui = { profileTab: 'portrait', characterSkill: state.character?.focusSkill || state.character?.signatureSkill || 'conceptualization', lifeSphere: state.life?.focus?.sphereId || 'work', routeId: state.profile?.primaryRoute || ROUTES[0].id, journalRoute: '', journalDay: dayKey(), migrationBackupAvailable };
+const ui = { goalsStatus: 'active', lifeOverviewOpen: false, profileTab: 'portrait', characterSkill: state.character?.focusSkill || state.character?.signatureSkill || 'conceptualization', lifeSphere: state.life?.focus?.sphereId || 'work', routeId: state.profile?.primaryRoute || ROUTES[0].id, journalRoute: '', journalDay: dayKey(), migrationBackupAvailable };
 const activityUI = createActivityUI({ redraw: () => { if (page === 'journal') render(); }, isVisible: () => page === 'journal' && !dialog.open, onReport: syncActivityReport, awards: () => state.activityAwards || [], quiet: () => quietMode(state), eligibleSince: () => state.createdAt, onLink: openActivityLink });
 let activityJournalVisible = false;
 let activityJournalDay = null;
@@ -106,7 +106,7 @@ async function syncStoredState({ redraw = true, announce = false } = {}) {
     if (changed) {
       pendingProposal = null; pendingAssistantContext = null;
       if (redraw && !dialog.open && !hasDirtyForms()) render();
-      if (announce) notify('Данные изменились в другой вкладке. Введённый текст сохранён в форме; проверь обновлённое дело.', true);
+      if (announce) notify('Данные изменились в другой вкладке. Введённый текст сохранён в форме; проверь обновлённую цель.', true);
     }
     return changed;
   } catch (error) {
@@ -121,7 +121,7 @@ async function storageIsCurrent() {
   if (!persistenceReady) return false;
   if (revision === progressRevision) return true;
   if (!dialog.open && !hasDirtyForms()) render();
-  notify('Данные изменились в другой вкладке. Проверь обновлённое дело и повтори действие.', true);
+  notify('Данные изменились в другой вкладке. Проверь обновлённую цель и повтори действие.', true);
   return false;
 }
 async function withProgressWrite(change, { backup = false, recover = false, rebase = false, expectedRevision = state.revision || 0, expectedSnapshot = progressSnapshot } = {}) {
@@ -157,6 +157,7 @@ async function commitState(next, backup = false) {
 async function dispatch(action, { redraw = true, quiet = false, rebase = false, expectedRevision = state.revision || 0 } = {}) {
   const result = await withProgressWrite(current => transition(current, action), { rebase, expectedRevision });
   if (!result.ok) { if (!quiet) notify(result.message, true); return result; }
+  if (['journey-select-project', 'journey-create-project'].includes(action.type)) ui.lifeSphere = state.life.focus.sphereId;
   if (redraw) render(); if (!quiet) notify(quietMode(state) && action.type === 'complete' ? 'Выполнение записано.' : quietMode(state) && action.type === 'finish-chapter' ? 'Глава сохранена в досье.' : result.message); return result;
 }
 async function syncActivityReport(report) {
@@ -192,11 +193,41 @@ function focusPage(scroll = false) {
 async function navigate(next) { if (!(await flushAnswer())) return; if (page === next) { render(); focusPage(); return; } location.hash = next; }
 
 function renderNavigation() {
-  const item = ([id, glyph, label, href]) => href ? `<a class="nav-item" href="${escape(href)}" data-focus="nav-${id}">${icon(glyph)}<span>${label}</span></a>` : `<button type="button" class="nav-item${page === id ? ' active' : ''}" data-action="navigate" data-page="${id}" data-focus="nav-${id}" ${page === id ? 'aria-current="page"' : ''}>${icon(glyph)}<span>${label}</span></button>`;
-  const primary = [['home', 'home', 'Главная'], ['profile', 'user', 'Персонаж'], ['life', 'path', 'Сферы'], ['journal', 'journal', 'Журнал']];
-  const secondary = [['practice', 'tool', 'Практики'], ['path', 'path', 'Развитие'], ['checks', 'check', 'Проверки'], ['front', 'tool', 'Фронт', frontSchoolUrl()], ['arc', 'path', 'ARC', 'http://127.0.0.1:4185/']];
-  return primary.map(item).join('') + `<details class="nav-more"><summary>Ещё</summary><div class="nav-more-items">${secondary.map(item).join('')}</div></details>`;
+  const item = ([id, glyph, label, href]) => href ? `<a class="nav-item nav-external" href="${escape(href)}" data-focus="nav-${id}">${icon(glyph)}<span>${label}</span></a>` : `<button type="button" class="nav-item${page === id ? ' active' : ''}" data-action="navigate" data-page="${id}" data-focus="nav-${id}" ${page === id ? 'aria-current="page"' : ''}>${icon(glyph)}<span>${label}</span></button>`;
+  const primary = [['home', 'home', 'Главная'], ['goals', 'path', 'Цели'], ['profile', 'user', 'Персонаж'], ['journal', 'journal', 'Журнал']];
+  const secondary = [['life', 'path', 'Сферы жизни'], ['practice', 'tool', 'Практики'], ['path', 'path', 'Программы развития'], ['checks', 'check', 'Сравнение работ']];
+  const applications = [['front', 'tool', 'Школа фронтенда', frontSchoolUrl()], ['arc', 'path', 'ARC', 'http://127.0.0.1:4185/']];
+  return `<div class="nav-primary">${primary.map(item).join('')}</div><details class="nav-more"><summary>Ещё</summary><div class="nav-more-items">${secondary.map(item).join('')}<details class="nav-apps"><summary>Другие приложения</summary><p class="nav-group-label">Отдельные приложения со своими данными</p>${applications.map(item).join('')}</details><div class="mobile-settings">${item(['settings', 'tool', 'Настройки и данные'])}</div></div></details><div class="settings-shortcut">${item(['settings', 'tool', 'Настройки и данные'])}</div>`;
 }
+
+function positionMoreMenu() {
+  const more = app.querySelector('.nav-more[open]');
+  if (!more || window.matchMedia('(max-width:850px)').matches) return;
+  const menu = more.querySelector('.nav-more-items');
+  const anchor = more.querySelector('summary').getBoundingClientRect();
+  const sidebar = app.querySelector('.sidebar').getBoundingClientRect();
+  const bounds = menu.getBoundingClientRect();
+  const left = Math.max(16, Math.min(sidebar.right + 12, window.innerWidth - bounds.width - 16));
+  const top = Math.max(16, Math.min(anchor.top, window.innerHeight - bounds.height - 16));
+  menu.style.setProperty('--nav-menu-left', `${left}px`);
+  menu.style.setProperty('--nav-menu-top', `${top}px`);
+}
+
+document.addEventListener('click', event => {
+  const more = app.querySelector('.nav-more[open]');
+  if (more && !more.contains(event.target)) more.open = false;
+});
+window.addEventListener('resize', positionMoreMenu);
+document.addEventListener('scroll', positionMoreMenu, { capture: true, passive: true });
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || dialog.open) return;
+  const more = app.querySelector('.nav-more[open]');
+  if (!more) return;
+  more.open = false;
+  more.querySelector('summary').focus();
+  event.preventDefault();
+});
+
 
 function render() {
   const focusedKey = document.activeElement?.dataset?.focus;
@@ -208,11 +239,11 @@ function render() {
   document.documentElement.dataset.gameMode = quietMode(state) ? 'quiet' : 'full';
   document.documentElement.dataset.page = page;
   try { ui.previousBackupAvailable = storage.getItem(BACKUP_KEY) !== null; } catch { ui.previousBackupAvailable = false; }
-  const headings = { home: 'Твой ход', life: 'Сферы жизни', practice: 'Практики', learning: 'Кампания', profile: 'Твой персонаж', path: 'Развитие', checks: 'Проверки и работы', journal: 'Журнал практики' };
+  const headings = { home: 'Твой ход', life: 'Сферы жизни', practice: 'Практики', learning: 'Кампания', profile: 'Твой персонаж', goals: 'Цели', settings: 'Настройки и данные', path: 'Программы развития', checks: 'Сравнение работ', journal: 'Журнал практики' };
   app.innerHTML = `<aside class="sidebar" aria-label="Основная навигация"><a href="#home" class="brand">Личное<br> дело <small>Твой журнал практики</small></a><nav class="navigation" aria-label="Разделы приложения">${renderNavigation()}</nav></aside>
     <main class="workspace" id="main" tabindex="-1"><header class="topbar"><div><span class="demo-label">${page === 'home' ? 'Одна цель · одно действие' : page === 'learning' ? 'Учебное дело · BAT' : state.profile ? 'Личное досье' : 'Выбери свою начальную точку'}</span><h1>${headings[page]}</h1></div></header>
       ${!persistent ? `<div class="storage-warning" role="alert">${escape(storageError || 'Хранилище недоступно. Изменения пока остаются в этой вкладке.')}</div>` : ''}
-      ${page === 'learning' ? renderLearningView() : page === 'home' ? renderHome() : page === 'life' ? renderLifeHome(state, ui) : page === 'practice' ? renderPracticeHome() : page === 'profile' ? renderAssessmentProfile() : page === 'path' ? renderDevelopmentView(state, ui, icon, selectedSkill) : page === 'checks' ? renderChecksView(state) : renderJournalView(state, ui, renderReflection) + activityUI.render(ui.journalDay)}</main>`;
+      ${page === 'learning' ? renderLearningView() : page === 'home' ? renderHome() : page === 'goals' ? renderGoalsView(state, ui.goalsStatus) : page === 'settings' ? renderSettingsView(state, ui) : page === 'life' ? renderLifeHome(state, ui) : page === 'practice' ? renderPracticeHome() : page === 'profile' ? renderAssessmentProfile() : page === 'path' ? renderDevelopmentView(state, ui, icon, selectedSkill) : page === 'checks' ? renderChecksView(state) : renderJournalView(state, ui, renderReflection) + activityUI.render(ui.journalDay)}</main>`;
   characterStage.sync(app, { selectedSkill });
   if (page === 'journal') {
     void activityUI.load(ui.journalDay, { force: enteringActivity });
@@ -223,6 +254,7 @@ function render() {
 }
 
 function renderHome() {
+  if (!state.projects.length && state.discoveryProfile?.status === 'draft') return renderWelcome();
   return !state.projects.length && state.discoveryProfile?.status !== 'skipped' ? renderDiscovery(state) : renderSimpleHome(state, ui);
 }
 function renderPracticeHome() {
@@ -232,6 +264,7 @@ function renderPracticeHome() {
   return `<div class="practice-screen"><div class="practice-skill-switch" aria-label="Область практики">${SKILLS.map(item => `<button type="button" data-action="select-skill" data-skill="${item.id}" data-focus="skill-${item.id}" aria-pressed="${item.id === selectedSkill}">${escape(item.name)}</button>`).join('')}</div><div class="main-grid"><aside class="inspector" aria-label="Выбранная практика"><p class="eyebrow">${escape(skill.name)}</p><h2>${escape(task?.title || 'Добавь своё задание')}</h2><p class="inspector-meta">${task ? `По плану ${task.minutes} мин${done ? ' · сегодня выполнено' : ''}` : 'Небольшое действие, которое можно повторять'}</p><div class="action-stack"><button class="button" type="button" data-action="${task && !done ? 'toggle-task' : 'add-task'}"${task && !done ? ` data-task="${escape(task.id)}" data-day="${displayedDay}" data-intent="complete"` : ''} data-focus="practice-result">${done ? 'Добавить другое задание' : task ? 'Записать выполнение' : 'Добавить задание'}</button>${task && !done ? '<button class="text-button" type="button" data-action="practice">Открыть таймер</button>' : ''}</div></aside><div class="main-column"><section aria-labelledby="today-heading"><div class="tasks-heading"><div><h2 class="paper-label" id="today-heading">Задания на сегодня</h2><small>${tasks.filter(item => isCompleted(state, item.id)).length} из ${tasks.length} выполнено</small></div><button class="text-button" type="button" data-action="add-task">${icon('plus')}Добавить задание</button></div><div class="quest-list">${tasks.length ? tasks.map(renderQuest).join('') : '<p class="empty-note">Заданий пока нет. Добавь своё или начни главу в разделе «Развитие».</p>'}</div></section></div></div>
   <details class="ui-disclosure"><summary>Главы и ближайшие этапы${chapters.length ? ` · ${chapters.length}` : ''}</summary>${chapters.length ? chapters.map(chapter => { const progress = chapterProgress(state, chapter), next = progress.steps.find(step => step.status === 'available'); return `<article class="home-route panel"><p class="eyebrow">${escape(routeName(chapter.routeId))} · ${progress.completedCount} из 4 этапов</p><h3>${escape(next?.label || 'Следующий шаг')}</h3><p>${escape(next?.description || chapter.goal)}</p><div class="inline-actions"><button class="button" type="button" data-action="next-chapter-step" data-chapter="${escape(chapter.id)}">Открыть следующий этап</button><button class="button secondary" type="button" data-action="go-route" data-route="${chapter.routeId}">План главы</button><button class="text-button" type="button" data-action="chapter-note" data-chapter="${escape(chapter.id)}">Записать наблюдение</button></div></article>`; }).join('') : '<p>В главе можно сравнить первую работу с новой после трёх практик.</p><button class="text-button" type="button" data-action="navigate" data-page="path">Выбрать главу в «Развитии»</button>'}</details>
   <details class="ui-disclosure"><summary>Все цели и шаги</summary>${renderProjects(state)}</details>
+  <details class="ui-disclosure"><summary>Готовые идеи для практики</summary><p>Это примеры. Добавляй только те, которые хочешь попробовать.</p><div class="practice-templates">${PRACTICE_TEMPLATES.map(template => `<article><h3>${escape(template.title)}</h3><p>${template.minutes} минут · повторяемая практика</p><button type="button" class="text-button" data-action="add-practice-template" data-template="${template.id}">Добавить себе</button></article>`).join('')}</div></details>
   <details class="ui-disclosure"><summary>Итоги дня · ${today.count} выполнено</summary><p>${today.count} заданий · ${today.stageCount} новых этапов${quietMode(state) ? '' : ` · ${today.xp} XP`}</p><p class="small-copy">${today.knownDuration ? `${today.minutes} мин · время известно для ${today.knownDuration} из ${today.totalSessions} записей` : 'Время пока не записано.'}</p><button class="text-button" type="button" data-action="navigate" data-page="journal">Открыть записи в журнале</button></details>
   <details class="ui-disclosure"><summary>Учебные отметки «Фронта»</summary>${renderEngineeringCheckpoints()}</details><div class="help-home">${renderHelpButton()}</div></div>`;
 }
@@ -514,7 +547,7 @@ document.addEventListener('click', async event => {
   const { action, skill, task, perk, chapter, route, stage } = button.dataset;
   switch (action) {
     case 'open-discovery': await dialogShell('Коротко о себе', 'Три необязательных вопроса', discoveryForm(state)); break;
-    case 'open-discovery-strength': await dialogShell('Возможная опора', 'Рабочая гипотеза для следующего дела', discoveryStrengthForm(state)); break;
+    case 'open-discovery-strength': await dialogShell('Возможная сильная сторона', 'Предположение для ближайшего шага', discoveryStrengthForm(state)); break;
     case 'discovery-back':
       if (await saveDiscoveryDraft() && (await dispatch({ type: 'discovery-view', cursor: button.dataset.field }, { redraw: false })).ok) { dialog.querySelector('form').dataset.skipDiscovery = 'true'; await dialogShell('Коротко о себе', 'Любой ответ можно уточнить', discoveryForm(state)); }
       break;
@@ -531,12 +564,21 @@ document.addEventListener('click', async event => {
       if (await saveDiscoveryDraft() && (await dispatch({ type: 'discovery-finish', skipped: true }, { redraw: false })).ok) { const form = dialog.querySelector('#discovery-profile-form'); if (form) form.dataset.skipDiscovery = 'true'; await closeDialog(); await navigate('home'); }
       break;
 
-    case 'journey-new-goal': {
-      const strength = button.dataset.strength ? { name: button.dataset.strength, source: button.dataset.strengthSource || '' } : null;
-      if (!await dialogShell('Одна цель', 'На какую опору хочешь опереться', journeyGoalForm(state, strength, button.dataset.sphere || state.life?.focus?.sphereId || 'growth'))) return;
+    case 'filter-goals': ui.goalsStatus = button.dataset.status; render(); break;
+    case 'journey-select-project':
+      if ((await dispatch({ type: 'journey-select-project', projectId: button.dataset.project })).ok) { ui.reviewLater = null; focusPage(); }
+      break;
+    case 'add-practice-template': {
+      const template = PRACTICE_TEMPLATES.find(item => item.id === button.dataset.template);
+      if (template) await dispatch({ ...template, type: 'add-task', id: newId('practice'), kind: 'daily', projectId: null });
       break;
     }
-    case 'journey-choose-goal': if (!await dialogShell('Текущая цель', 'Остальные дела и результаты сохраняются', journeySelectForm(state))) return; break;
+    case 'journey-new-goal': {
+      const strength = button.dataset.strength ? { name: button.dataset.strength, source: button.dataset.strengthSource || '' } : null;
+      if (!await dialogShell('Одна цель', 'Выбери результат, который хочешь получить', journeyGoalForm(state, strength, button.dataset.sphere || state.life?.focus?.sphereId || 'growth'))) return;
+      break;
+    }
+    case 'journey-choose-goal': if (!await dialogShell('Текущая цель', 'Остальные цели и результаты сохраняются', journeySelectForm(state))) return; break;
     case 'journey-add-step': if (!await dialogShell('Одно действие', 'Один посильный шаг для текущей цели', journeyStepForm(state))) return; break;
     case 'journey-edit-step': if (!await dialogShell('Изменить действие', 'Название и плановое время', journeyStepForm(state, task))) return; break;
     case 'journey-complete': await openCompletion(state.tasks.find(item => item.id === task), { simple: true }); break;
@@ -582,8 +624,8 @@ document.addEventListener('click', async event => {
       break;
     }
     case 'life-edit-sphere': await openLifeSphere(button.dataset.sphere || ui.lifeSphere); break;
-    case 'life-open-focus': if (!await dialogShell('Фокус этого этапа', 'Выбираешь ты; самая низкая оценка не назначает приоритет', lifeFocusForm(state, button.dataset.sphere || ui.lifeSphere))) return; break;
-    case 'life-link-project': if (!await dialogShell('Цель в выбранной сфере', 'Свяжи своё существующее дело', lifeProjectLinkForm(state, button.dataset.sphere || ui.lifeSphere))) return; break;
+    case 'life-open-focus': if (!await dialogShell('Основная сфера', 'Выбираешь ты; самая низкая оценка не назначает приоритет', lifeFocusForm(state, button.dataset.sphere || ui.lifeSphere))) return; break;
+    case 'life-link-project': if (!await dialogShell('Цель в выбранной сфере', 'Выбери существующую цель', lifeProjectLinkForm(state, button.dataset.sphere || ui.lifeSphere))) return; break;
     case 'life-create-goal': {
       const sphereId = button.dataset.sphere || ui.lifeSphere;
       if (LIFE_SPHERES.some(item => item.id === sphereId)) if (!await dialogShell('Цель в этой сфере', 'Один наблюдаемый результат', projectForm(state).replace('<form id="project-form"', `<form id="project-form" data-life-sphere="${sphereId}"`))) return;
@@ -615,18 +657,18 @@ document.addEventListener('click', async event => {
     case 'character-practice': if (!await dialogShell('Практика навыка', 'Один шаг с наблюдаемым результатом', characterPracticeForm(state, button.dataset.characterSkill || ui.characterSkill))) return; break;
     case 'character-link': if (!await dialogShell('Связать сохранённый результат', 'Без повторного начисления XP', characterLinkForm(state, button.dataset.characterSkill || ui.characterSkill))) return; break;
     case 'character-assistant': pendingProposal = null; pendingAssistantContext = null; if (!await dialogShell('Сильные стороны со своим ИИ', 'Ты выбираешь данные и принимаешь гипотезы', assistantSetup(state, { characterMode: true }))) return; break;
-    case 'open-help': if (!await dialogShell('Как играть', 'Личное дело · короткая инструкция', renderHelp())) return; break;
+    case 'open-help': if (!await dialogShell('Как пользоваться', 'Личное дело · короткая инструкция', renderHelp())) return; break;
     case 'voice-result': { const current = state.tasks.find(item => item.id === task); if (current && isCompleted(state, current.id)) await openCompletedResult(current, true); else await openCompletion(current, { voice: true }); break; }
     case 'toggle-voice': await toggleVoice(); break;
     case 'cancel-voice': stopVoiceDraft(); break;
 
-    case 'add-project': if (!await dialogShell('Новое дело', 'Выбери наблюдаемый итог', projectForm(state))) return; break;
-    case 'edit-project': if (!await dialogShell('Изменить дело', '', projectForm(state, button.dataset.project))) return; break;
-    case 'select-project': await dispatch({ type: 'select-project', projectId: button.dataset.project }); break;
+    case 'add-project': if (!await dialogShell('Новая цель', 'Выбери наблюдаемый итог', projectForm(state))) return; break;
+    case 'edit-project': if (!await dialogShell('Изменить цель', '', projectForm(state, button.dataset.project))) return; break;
+    case 'select-project': await dispatch({ type: 'journey-select-project', projectId: button.dataset.project }); break;
     case 'finish-project':
     case 'archive-project': {
       const project = state.projects.find(item => item.id === button.dataset.project); if (!project) break;
-      if (!await dialogShell(action === 'finish-project' ? 'Завершить дело?' : 'Отложить дело?', project.title, `<p>${escape(project.doneCriteria)}</p><p class="form-help">Шаги и результаты сохранятся в истории.</p><button class="button" type="button" data-action="confirm-project-status" data-project="${escape(project.id)}" data-status="${action === 'finish-project' ? 'completed' : 'archived'}">${action === 'finish-project' ? 'Подтверждаю результат' : 'Отложить дело'}</button>`)) return; break;
+      if (!await dialogShell(action === 'finish-project' ? 'Завершить цель?' : 'Отложить цель?', project.title, `<p>${escape(project.doneCriteria)}</p><p class="form-help">Шаги и результаты сохранятся в истории.</p><button class="button" type="button" data-action="confirm-project-status" data-project="${escape(project.id)}" data-status="${action === 'finish-project' ? 'completed' : 'archived'}">${action === 'finish-project' ? 'Подтверждаю результат' : 'Отложить цель'}</button>`)) return; break;
     }
     case 'confirm-project-status': { const project = state.projects.find(item => item.id === button.dataset.project); if (project && (await dispatch({ ...project, type: 'save-project', status: button.dataset.status })).ok) await closeDialog(); break; }
     case 'add-project-step': if (!await dialogShell('Ближайший шаг', 'Одно посильное действие', projectStepForm(state, null, button.dataset.project))) return; break;
@@ -897,7 +939,9 @@ document.addEventListener('submit', async event => {
     const milestones = titles.map((title, index) => ({ id: ids[index] || newId('milestone'), title, criterion: criteria[index] || '' })).filter((item, index) => ids[index] || item.title.trim() || item.criterion.trim());
     const strengths = String(data.get('strengths') || '').split(/\r?\n/).map(value => value.trim()).filter(Boolean);
     const project = { id: data.get('projectId') || newId('project'), title: data.get('title'), why: data.get('why'), doneCriteria: data.get('doneCriteria'), status: data.get('status'), strengths, milestones };
-    if (await apply(form.dataset.lifeSphere ? { type: 'life-create-goal', sphereId: form.dataset.lifeSphere, project } : { type: 'save-project', ...project })) await closeDialog();
+    const createCurrent = !data.get('projectId') && project.status === 'active';
+    const action = createCurrent ? { type: 'journey-create-project', sphereId: form.dataset.lifeSphere || state.life.focus?.sphereId || 'growth', project } : form.dataset.lifeSphere ? { type: 'life-create-goal', sphereId: form.dataset.lifeSphere, project } : { type: 'save-project', ...project };
+    if (await apply(action)) await closeDialog();
     return;
   }
   if (formId === 'project-step-form') { const id = data.get('taskId'); if (await apply({ type: id ? 'update-task' : 'add-task', ...(id ? { taskId: id } : { id: newId('step') }), title: data.get('title'), doneCriteria: data.get('doneCriteria') || '', skillId: data.get('skillId'), projectId: data.get('projectId'), milestoneId: data.get('milestoneId') || null, kind: data.get('kind'), minutes: Number(data.get('minutes')), xp: Number(data.get('xp')), routeId: null, chapterId: null })) await closeDialog(); return; }
@@ -961,8 +1005,11 @@ document.addEventListener('invalid', event => {
   while (details) { details.open = true; details = details.parentElement?.closest('details'); }
 }, true);
 document.addEventListener('toggle', event => {
+  if (event.target.matches?.('.nav-more,.nav-apps')) positionMoreMenu();
   if (event.target.id === 'journal-statistics') ui.journalStatisticsOpen = event.target.open;
+  if (event.target.matches?.('[data-life-overview]')) ui.lifeOverviewOpen = event.target.open;
 }, true);
+
 dialog.addEventListener('cancel', async event => { event.preventDefault(); await closeDialog(); });
 window.addEventListener('beforeunload', event => {
   if (!pendingWrites && !hasDirtyForms()) return;
