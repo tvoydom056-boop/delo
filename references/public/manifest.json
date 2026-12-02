@@ -1,0 +1,120 @@
+{
+  "source": "https://myarc.ru/",
+  "purpose": "Public visual references, not private app source or backend",
+  "assets": [
+    {
+      "name": "fonts.css",
+      "kind": "stylesheet",
+      "url": "https://myarc.ru/css/fonts.css?v=mx4n9jsd",
+      "sha256": "b14c02168d2e3956283f9849cb8cdea2a839a598a84f34ccb02cedbda8a83efa"
+    },
+    {
+      "name": "trackers.webp",
+      "kind": "image",
+      "url": "https://myarc.ru/img/screens/trackers.webp?v=1130",
+      "sha256": "37225fe0e3e765dee9a5ed398e9af5534c2d2743a3d525b04b086ee58fddf69a"
+    },
+    {
+      "name": "landing.css",
+      "kind": "stylesheet",
+      "url": "https://myarc.ru/css/landing.css?v=mx4n9jsd",
+      "sha256": "9d8d27b1cd259e50c87efc3cac34896e67bc211cd1446208292cb416c3d0a109"
+    },
+    {
+      "name": "base.css",
+      "kind": "stylesheet",
+      "url": "https://myarc.ru/css/base.css?v=mx4n9jsd",
+      "sha256": "683e8dcbf2648c45841b0023c2a9ef60366a318b629cdf2d381cdc94abc6c042"
+    },
+    {
+      "name": "analytics.webp",
+      "kind": "image",
+      "url": "https://myarc.ru/img/screens/analytics.webp?v=1130",
+      "sha256": "6abf7ae35b162be57c3e2d65ef2ff3979a6dd7266d15532651a589cdb2c43282"
+    },
+    {
+      "name": "today.webp",
+      "kind": "image",
+      "url": "https://myarc.ru/img/screens/today.webp?v=1130",
+      "sha256": "a2126d100952b28eb92252089ebd572d58cbb5d70dce6990d6284cbceae41ea8"
+    },
+    {
+      "name": "inter-regular.woff",
+      "kind": "font",
+      "url": "https://myarc.ru/fonts/inter-regular.woff",
+      "sha256": "80e5d0ed9b8bf977ba70d77e679040515004d9ff43d156604b6d5b85b910f151"
+    },
+    {
+      "name": "inter-semibold.woff",
+      "kind": "font",
+      "url": "https://myarc.ru/fonts/inter-semibold.woff",
+      "sha256": "6e444b342a25b40f7f7ea92f24e9def742c701e4e9b1c3b2ef32f301f3b0076c"
+    },
+    {
+      "name": "unbounded.woff",
+      "kind": "font",
+      "url": "https://myarc.ru/fonts/unbounded.woff",
+      "sha256": "e8647ab1ffd44ea5e6b40c0c6c698b5f5b9177a51fbc11fb3ea5aa91922d808e"
+    },
+    {
+      "name": "inter-medium.woff",
+      "kind": "font",
+      "url": "https://myarc.ru/fonts/inter-medium.woff",
+      "sha256": "e61ed97eb32672c0923310457d6794aa25232ec6d1a5fc1def0215f444b1b1d6"
+    },
+    {
+      "name": "inter-bold.woff",
+      "kind": "font",
+      "url": "https://myarc.ru/fonts/inter-bold.woff",
+      "sha256": "db4b8347457456d45ce0c0d90e415692d754fdbdc7f7d477f4cd06008238a338"
+    },
+    {
+      "name": "svg-1.svg",
+      "kind": "image",
+      "url": "inline-svg:c1686299738f7d52",
+      "sha256": "7a63036edf8f7277b2c658e7eac900bdf4c13a5b85b3d7d0336a469fdc3837cd"
+    },
+    {
+      "name": "svg-2.svg",
+      "kind": "image",
+      "url": "inline-svg:22918ff44d729e77",
+      "sha256": "22eab2676326499518b42d9ed383d807f4827d64ca3ce1c5146ed0a35a61716f"
+    },
+    {
+      "name": "svg-3.svg",
+      "kind": "image",
+      "url": "inline-svg:6649c819ea6d7d3d",
+      "sha256": "430ee9aa3034d1a15ae23386e2dc337960cf8e7c8bea84b3d7b0c533b3f8a296"
+    },
+    {
+      "name": "svg-4.svg",
+      "kind": "image",
+      "url": "inline-svg:4e17a3bf0c2e5c2b",
+      "sha256": "660405d343372d647974b299480a95ea454bfbddcfdd4f2e8460d95e5f723fa0"
+    },
+    {
+      "name": "svg-5.svg",
+      "kind": "image",
+      "url": "inline-svg:e15202e6a3780ed5",
+      "sha256": "09db7bc7ecd16fbaff92e2be35d107676aba1a4a366ac19c6d1e8e7f2083fd8f"
+    },
+    {
+      "name": "workouts.webp",
+      "kind": "image",
+      "url": "https://myarc.ru/img/screens/workouts.webp?v=1130",
+      "sha256": "624b8735a25a22bfab19fbd839da8bb47f44eb6e870ea0f21154588cd1ae2a08"
+    },
+    {
+      "name": "money.webp",
+      "kind": "image",
+      "url": "https://myarc.ru/img/screens/money.webp?v=1130",
+      "sha256": "8addef4703324e70c93ec241df64aee3751ff772ddf0f93df4108c200e1c25da"
+    },
+    {
+      "name": "review.webp",
+      "kind": "image",
+      "url": "https://myarc.ru/img/screens/review.webp?v=1130",
+      "sha256": "6630af79b528225e62595059cf98c150947dc8116953a3a7558ed74ed7275b72"
+    }
+  ]
+}
