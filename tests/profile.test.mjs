@@ -525,7 +525,7 @@ test('v1 migration preserves earned work, old check, perk, title, base and origi
   const storage = memoryStorage([[domain.LEGACY_STORAGE_KEY, raw]]);
   const loaded = domain.loadProgress(storage, now);
   assert.equal(loaded.migrated, true);
-  assert.equal(loaded.state.version, 2);
+  assert.equal(loaded.state.version, 3);
   assert.equal(loaded.safeToSave, true);
   assert.equal(domain.validState(loaded.state), true);
   assert.equal(domain.totalXp(loaded.state), 20);
@@ -566,7 +566,7 @@ test('temporary migration quota failure keeps migrated progress and permits a la
   let blocked = true;
   storage.setItem = (key, value) => { if (blocked) throw new Error('quota'); write(key, value); };
   const loaded = domain.loadProgress(storage, now);
-  assert.equal(loaded.state.version, 2);
+  assert.equal(loaded.state.version, 3);
   assert.equal(loaded.migrated, true);
   assert.equal(loaded.persistent, false);
   assert.equal(loaded.safeToSave, true);
@@ -591,7 +591,7 @@ test('backup accepts v1, v2 and export envelope, preserving state through round 
   }
   const importedLegacy = domain.parseBackup(JSON.stringify(legacyState()), now);
   assert.equal(importedLegacy.ok, true);
-  assert.equal(importedLegacy.state.version, 2);
+  assert.equal(importedLegacy.state.version, 3);
   assert.equal(domain.totalXp(importedLegacy.state), 20);
   assert.equal(domain.demoXp(importedLegacy.state), 390);
 });
@@ -610,10 +610,10 @@ test('invalid imports do not write; a valid import saves the previous raw state 
   const result = domain.importProgress(storage, current, domain.exportBackup(replacement, now), now);
   assert.equal(result.ok, true, result.message);
   assert.deepEqual(result.state, replacement);
-  assert.equal(storage.writes[0][0], 'lichnoe-delo.backup.previous.v2');
+  assert.equal(storage.writes[0][0], 'lichnoe-delo.backup.previous.v2plus');
   assert.equal(storage.writes[0][1], raw);
   assert.equal(storage.writes[1][0], domain.STORAGE_KEY);
-  assert.equal(storage.memory.get('lichnoe-delo.backup.previous.v2'), raw);
+  assert.equal(storage.memory.get('lichnoe-delo.backup.previous.v2plus'), raw);
   assert.deepEqual(JSON.parse(storage.memory.get(domain.STORAGE_KEY)), replacement);
 });
 

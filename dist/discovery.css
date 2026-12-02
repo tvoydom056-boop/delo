@@ -1,0 +1,26 @@
+.discovery-card{border:1px solid var(--line,#58625c);border-top:3px solid var(--paper,#d5ceba);padding:22px;margin:0 0 24px;background:var(--panel,#202724);min-width:0}
+.discovery-card h2{margin:6px 0 12px;font-size:clamp(24px,3vw,32px);overflow-wrap:anywhere}
+.discovery-card p,.discovery-card dd{overflow-wrap:anywhere;white-space:pre-wrap;max-width:78ch}
+.discovery-card .inline-actions{margin-top:16px;flex-wrap:wrap}
+.discovery-card .button{width:auto;min-width:0;flex-shrink:1;white-space:normal;text-align:left}
+.discovery-card details{margin-top:14px}
+.discovery-basis{border-left:2px solid var(--line,#58625c);padding-left:14px}
+.discovery-answers{margin:16px 0 0}
+.discovery-answers div+div{margin-top:16px}
+.discovery-answers dt{font-weight:700}
+.discovery-answers small{display:block;font-weight:400;color:var(--muted,#c3beaf)}
+.discovery-answers dd{margin:6px 0 0}
+.discovery-quiet{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 20px}
+.discovery-quiet p{margin:0}
+.discovery-form textarea{min-height:130px}
+.discovery-form .inline-actions{flex-wrap:wrap}
+.discovery-form .button{width:auto;flex-shrink:1;white-space:normal}
+.cs-evidence-heading{margin:0 0 8px;font-family:var(--head);font-size:20px}
+.cs-evidence-source{border-top:1px solid var(--cs-line);padding:14px 0;overflow-wrap:anywhere}
+.cs-evidence-source p{white-space:pre-wrap}
+.cs-evidence-source small{display:block;color:var(--cs-muted,#c3beaf)}
+.cs-portrait-first{margin-bottom:20px}
+.cs-portrait-first .cs-identity{margin-bottom:0}
+.cs-all-skills>summary{font-family:var(--head);font-size:23px;cursor:pointer;padding:18px 0}
+.cs-all-skills .cs-board-heading{margin-top:12px}
+@media(max-width:600px){.discovery-card{padding:18px 14px}.discovery-card .inline-actions,.discovery-form .inline-actions{display:flex;flex-direction:column;align-items:stretch}.discovery-card .button,.discovery-form .button{width:100%}.discovery-quiet{align-items:stretch;flex-direction:column;gap:8px}.discovery-quiet .button{align-self:flex-start;width:auto}}

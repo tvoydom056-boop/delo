@@ -1,0 +1,29 @@
+import { CHARACTER_SKILLS } from './character-catalog.mjs';
+import { DISCOVERY_FIELDS, discoverySummary, initialDiscoveryProfile, validDiscoveryProfile } from './discovery-core.mjs';
+import { escape, dateLabel } from './profile-ui.mjs';
+
+const questions = {
+  interests: { title: 'Что тебе интересно?', hint: 'Какие занятия хочется попробовать или продолжить? Интерес не обязан быть готовым умением.', placeholder: 'Например, объяснять идеи, собирать вещи или разбираться в вопросах.' },
+  example: { title: 'Какое небольшое дело тебе удалось?', hint: 'Вспомни один случай: что сделал именно ты, что получилось и кто или что помогло.', placeholder: 'Один конкретный пример из жизни. Можно оставить вопрос открытым.' },
+  obstacle: { title: 'Что сейчас мешает действовать?', hint: 'Это могут быть время, условия, незнакомая задача или отсутствие ясного следующего шага.', placeholder: 'Что важно учесть в ближайшей пробе?' },
+};
+const profileOf = state => validDiscoveryProfile(state.discoveryProfile) ? state.discoveryProfile : initialDiscoveryProfile();
+const button = (label, action, secondary = false, extra = '') => `<button type="button" class="button${secondary ? ' secondary' : ''}" data-action="${action}" ${extra}>${label}</button>`;
+
+export function renderDiscovery(state) {
+  const summary = discoverySummary(state);
+  if (!summary.answeredCount && summary.status === 'skipped') return `<section class="discovery-card discovery-quiet" aria-label="Короткий профиль"><p>Короткий профиль можно заполнить позже.</p>${button('Коротко о себе', 'open-discovery', true)}</section>`;
+  if (!summary.answeredCount && summary.status === 'draft') return `<section class="discovery-card" aria-labelledby="discovery-title"><div><p class="cs-eyebrow">Начать с себя · необязательно</p><h2 id="discovery-title">Коротко о себе</h2><p>Три вопроса помогут выбрать возможную опору и небольшое дело. Неизвестное можно оставить открытым.</p></div><div class="inline-actions">${button('Ответить на вопросы', 'open-discovery')}${button('Сразу выбрать дело', 'discovery-skip', true)}</div></section>`;
+  const strength = summary.strength;
+  return `<section class="discovery-card" aria-labelledby="discovery-title"><div><p class="cs-eyebrow">Предварительный портрет</p><h2 id="discovery-title">${strength ? escape(strength.name) : 'Опору ещё можно выбрать'}</h2>${strength ? `<p>${escape(strength.source)} · ${dateLabel(strength.updatedAt)}</p>${strength.sourceId ? `<p class="discovery-basis">${escape(profileOf(state).answers[strength.sourceId].text)}</p>` : ''}` : '<p>Твои ответы помогают выбрать пробу. Они не назначают оценки навыкам.</p>'}</div>${summary.answers.length ? `<details class="ui-disclosure"><summary>Мои ответы · ${summary.answeredCount} из 3</summary><dl class="discovery-answers">${summary.answers.map(answer => `<div><dt>${escape(answer.label)} <small>${dateLabel(answer.updatedAt)}</small></dt><dd>${escape(answer.text)}</dd></div>`).join('')}</dl></details>` : ''}<div class="inline-actions">${button('Выбрать дело', 'journey-new-goal')}${button(strength ? 'Изменить опору' : 'Выбрать возможную опору', 'open-discovery-strength', true)}${button('Изменить ответы', 'open-discovery', true)}</div><p class="form-help">Это рабочий портрет. Любую опору можно уточнить на конкретной работе.</p></section>`;
+}
+
+export function discoveryForm(state) {
+  const profile = profileOf(state), field = profile.cursor, question = questions[field], index = DISCOVERY_FIELDS.indexOf(field), next = DISCOVERY_FIELDS[index + 1] || 'summary';
+  return `<form id="discovery-profile-form" class="cs-form discovery-form"><input type="hidden" name="field" value="${field}"><p class="cs-form-progress">Вопрос ${index + 1} из 3 · любой можно пропустить</p><label class="field"><span>${question.title}</span><textarea name="text" rows="5" maxlength="2000" placeholder="${question.placeholder}">${escape(profile.answers[field]?.text || '')}</textarea></label><p class="form-help">${question.hint} Ответ сохраняется как черновик.</p><p class="field-error" role="status"></p><div class="inline-actions">${index ? button('Назад', 'discovery-back', true, `data-field="${DISCOVERY_FIELDS[index - 1]}"`) : ''}<button type="submit" class="button" name="next" value="${next}">${next === 'summary' ? 'Посмотреть портрет' : 'Дальше'}</button>${button('Пока не знаю', 'discovery-skip-question', true, `data-field="${field}"`)}${button('Сразу выбрать дело', 'discovery-skip', true)}</div></form>`;
+}
+
+export function discoveryStrengthForm(state) {
+  const profile = profileOf(state), strength = profile.strength, summary = discoverySummary(state);
+  return `<form id="discovery-strength-form" class="cs-form discovery-form"><p>Выбери одну возможную опору для небольшого дела. Можно написать своё название или пока ничего не выбирать.</p><label class="field"><span>Возможная опора</span><input name="name" maxlength="80" value="${escape(strength?.name || '')}" placeholder="Например, понятно объяснять идеи"></label><label class="field"><span>Или навык персонажа</span><select name="skillId"><option value="">Пока без связи с навыком</option>${CHARACTER_SKILLS.map(skill => `<option value="${skill.id}"${strength?.skillId === skill.id ? ' selected' : ''}>${escape(skill.name)}</option>`).join('')}</select></label><label class="field"><span>На чём основан выбор?</span><select name="sourceId"><option value="">Основание пока не записано</option>${summary.answers.map(answer => `<option value="${answer.field}"${strength?.sourceId === answer.field ? ' selected' : ''}>${escape(answer.label)}</option>`).join('')}</select></label><p class="form-help">Интерес подсказывает, что попробовать. Пример помогает обсудить возможную сильную сторону; сам по себе он ещё не доказывает освоение навыка.</p><p class="field-error" role="status"></p><button type="submit" class="button">Сохранить опору</button></form>`;
+}

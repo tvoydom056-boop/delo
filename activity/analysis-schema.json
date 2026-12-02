@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["summary", "topics", "outcomes", "nextSteps"],
+  "properties": {
+    "summary": { "type": "string", "minLength": 1, "maxLength": 16000 },
+    "topics": {
+      "type": "array",
+      "maxItems": 192,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "summary", "evidenceIds"],
+        "properties": {
+          "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+          "summary": { "type": "string", "minLength": 1, "maxLength": 1200 },
+          "evidenceIds": { "$ref": "#/$defs/evidenceIds" }
+        }
+      }
+    },
+    "outcomes": {
+      "type": "array",
+      "maxItems": 192,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "actor", "status", "evidenceIds"],
+        "properties": {
+          "title": { "type": "string", "minLength": 1, "maxLength": 240 },
+          "actor": { "type": "string", "enum": ["agent", "user", "joint", "unknown"] },
+          "status": { "type": "string", "enum": ["reported", "observed", "inferred"] },
+          "evidenceIds": { "$ref": "#/$defs/evidenceIds" }
+        }
+      }
+    },
+    "nextSteps": {
+      "type": "array",
+      "maxItems": 192,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text", "evidenceIds"],
+        "properties": {
+          "text": { "type": "string", "minLength": 1, "maxLength": 600 },
+          "evidenceIds": { "$ref": "#/$defs/evidenceIds" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "evidenceIds": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 128,
+      "items": { "type": "string", "minLength": 1, "maxLength": 200 }
+    }
+  }
+}
