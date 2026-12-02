@@ -610,10 +610,10 @@ test('invalid imports do not write; a valid import saves the previous raw state 
   const result = domain.importProgress(storage, current, domain.exportBackup(replacement, now), now);
   assert.equal(result.ok, true, result.message);
   assert.deepEqual(result.state, replacement);
-  assert.equal(storage.writes[0][0], 'lichnoe-delo.backup.previous.v2');
+  assert.equal(storage.writes[0][0], 'lichnoe-delo.backup.previous.v2plus');
   assert.equal(storage.writes[0][1], raw);
   assert.equal(storage.writes[1][0], domain.STORAGE_KEY);
-  assert.equal(storage.memory.get('lichnoe-delo.backup.previous.v2'), raw);
+  assert.equal(storage.memory.get('lichnoe-delo.backup.previous.v2plus'), raw);
   assert.deepEqual(JSON.parse(storage.memory.get(domain.STORAGE_KEY)), replacement);
 });
 

@@ -101,7 +101,7 @@ test('empty, denied and temporarily full storage preserve active state', () => {
   const state = initialState(now);
   assert.equal(saveProgress({ setItem: () => { throw new Error('quota'); } }, state).ok, false);
   assert.equal(saveProgress(storage, state).ok, true);
-  assert.equal(STORAGE_KEY, 'lichnoe-delo.progress.v2');
+  assert.equal(STORAGE_KEY, 'lichnoe-delo.progress.v2plus');
 });
 
 test('text stays literal in the domain while unsafe artifact URLs are rejected', () => {

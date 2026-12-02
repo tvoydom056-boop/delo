@@ -1,0 +1,15 @@
+.quest-reward{display:flex;align-items:center;justify-content:flex-end;gap:.6rem}
+.voice-task-button{display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;border:1px solid var(--line);background:transparent;color:var(--teal)}
+.voice-task-button:hover:not(:disabled){background:rgba(131,185,170,.13)}
+.voice-task-button:disabled{opacity:.4}
+.voice-task-button svg,.voice-record-button svg{width:20px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.voice-panel{margin:0 0 1.2rem;padding:1rem;border:1px solid var(--line);border-left:3px solid var(--teal)}
+.voice-controls{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}
+.voice-record-button{display:inline-flex;gap:.6rem;align-items:center}
+.voice-status{margin-top:.7rem!important;color:#626356;font-size:14px}
+.voice-panel[data-state=recording]{border-left-color:var(--rust-light)}
+.voice-panel[data-state=recording] .voice-status{color:var(--ink)}
+.help-home{display:flex;justify-content:flex-end;margin-bottom:1rem}
+@media(max-width:600px){.quest-reward{gap:.3rem}.voice-task-button{width:36px;height:40px}.quest-reward .xp-badge{font-size:14px}.voice-panel{padding:.8rem}.voice-record-button{font-size:14px}}
+
+.voice-controls [hidden]{display:none}
