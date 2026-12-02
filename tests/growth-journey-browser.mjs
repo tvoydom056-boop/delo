@@ -8,7 +8,7 @@ import { initialState, transition, STORAGE_KEY, BACKUP_KEY, totalXp } from '../d
 import { initialDiscoveryProfile } from '../dist/discovery-core.mjs';
 
 const root = fileURLToPath(new URL('../dist/', import.meta.url));
-const output = process.env.UX_QA_DIR ? path.resolve(process.env.UX_QA_DIR) : fileURLToPath(new URL('../../../research/game-growth-implementation-2026-11-30/ui-qa/', import.meta.url));
+const output = fileURLToPath(new URL('../../../research/game-growth-implementation-2026-11-30/ui-qa/', import.meta.url));
 const mime = { '.html': 'text/html', '.mjs': 'text/javascript', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.jpg': 'image/jpeg', '.png': 'image/png' };
 const server = http.createServer(async (request, response) => {
   try {
@@ -51,10 +51,6 @@ async function home(page) {
 async function resultForm(page) {
   await page.locator('[data-action="journey-complete"]').click();
   await page.locator('#project-result-form').waitFor();
-}
-async function openResultConditions(page) {
-  const details = page.locator('#project-result-form details.result-conditions');
-  if (!(await details.evaluate(element => element.open))) await details.locator(':scope > summary').click();
 }
 
 function safetyFixture() {
@@ -116,7 +112,6 @@ try {
   await page.locator('#dialog').waitFor({ state: 'hidden' });
   await page.locator('[data-action="open-discovery-strength"]').click();
   await page.locator('#discovery-strength-form [name="name"]').fill('Понятно объяснять идеи');
-  await page.getByText('Связать с навыком или примером', { exact: true }).click();
   await page.locator('#discovery-strength-form [name="sourceId"]').selectOption('example');
   await submit(page, 'discovery-strength-form');
   await page.locator('#dialog').waitFor({ state: 'hidden' });
@@ -132,7 +127,7 @@ try {
   await page.locator('#dialog').waitFor({ state: 'hidden' });
   report.checks.push('Clean onboarding, autosave/reload, skipped question, selected support, goal and step criterion');
   await expect(page.locator('.simple-home .sh-primary')).toHaveCount(1);
-  await page.getByRole('button', { name: 'Подготовить запрос для своего ИИ', exact: true }).click();
+  await page.getByRole('button', { name: 'Обсудить шаг с ИИ', exact: true }).click();
   await page.locator('#assistant-context-form').waitFor();
   await page.keyboard.press('Escape');
   await page.locator('#dialog').waitFor({ state: 'hidden' });
@@ -143,7 +138,6 @@ try {
   await resultForm(page);
   await expect(page.locator('#project-result-form [name="outcome"]')).toHaveValue('');
   await page.locator('#project-result-form [name="outcome"]').selectOption('partial');
-  await openResultConditions(page);
   await page.locator('#project-result-form [name="help"]').selectOption('ai');
   await page.locator('#project-result-form [name="executionMode"]').selectOption('assisted');
   await expect.poll(async () => (await saved(page)).projectStepDrafts?.[taskId]?.executionMode).toBe('assisted');
@@ -152,7 +146,6 @@ try {
   await page.reload();
   await resultForm(page);
   await expect(page.locator('#project-result-form [name="outcome"]')).toHaveValue('partial');
-  await openResultConditions(page);
   await expect(page.locator('#project-result-form [name="help"]')).toHaveValue('ai');
   await expect(page.locator('#project-result-form [name="attemptId"]')).toHaveValue(draftId);
   for (const width of [320, 390, 1440]) {
@@ -192,7 +185,6 @@ try {
   await resultForm(page);
   await page.locator('#project-result-form [name="outcome"]').selectOption('completed');
   await page.locator('#project-result-form [name="note"]').fill('Сохранены три открытых вопроса для разговора.');
-  await openResultConditions(page);
   await page.locator('#project-result-form [name="help"]').selectOption('none');
   await page.locator('#project-result-form [name="executionMode"]').selectOption('own');
   await submit(page, 'project-result-form');
@@ -252,7 +244,6 @@ try {
   await resultForm(page);
   await page.locator('#project-result-form [name="outcome"]').selectOption('completed');
   await page.locator('#project-result-form [name="note"]').fill('Черновик первой вкладки до внешнего изменения.');
-  await openResultConditions(page);
   await page.locator('#project-result-form [name="help"]').selectOption('ai');
   await page.locator('#project-result-form [name="executionMode"]').selectOption('assisted');
   await expect.poll(async () => (await saved(page)).projectStepDrafts?.['safety-step']?.executionMode).toBe('assisted');
@@ -266,7 +257,6 @@ try {
   assert.ok(JSON.parse(remoteRaw).revision > localRevision);
   await page.bringToFront();
   await page.locator('#project-result-form [name="note"]').fill('Локальный несохранённый результат первой вкладки.');
-  await openResultConditions(page);
   await page.locator('#project-result-form [name="help"]').selectOption('person');
   await page.locator('#project-result-form [name="executionMode"]').selectOption('delegated');
   await expect(page.locator('[data-project-draft-status]')).toContainText('другой вкладке');
@@ -320,7 +310,6 @@ try {
   report.failureInjected = true;
   await page.locator('#project-result-form [name="note"]').fill('Результат и условия должны пережить отказ записи.');
   await page.locator('#project-result-form [name="outcome"]').selectOption('completed');
-  await openResultConditions(page);
   await page.locator('#project-result-form [name="help"]').selectOption('ai');
   await page.locator('#project-result-form [name="executionMode"]').selectOption('delegated');
   const failedValues = await formValues(page);

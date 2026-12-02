@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { withLegacyPractices } from './helpers/legacy-practices.mjs';
 import { initialState, transition, skillXp, totalXp, demoXp, developmentPoints, dayKey, isCompleted, loadProgress, saveProgress, validState, STORAGE_KEY, LEGACY_STORAGE_KEY, migrateLegacy, safeUrl } from '../dist/state.mjs';
 
 const now = '2026-11-27T08:00:00Z';
@@ -15,7 +14,7 @@ function previousState() {
 }
 
 test('one completion awards its own skill once and undo restores earned XP', () => {
-  const original = withLegacyPractices(initialState(now));
+  const original = initialState(now);
   const done = transition(original, { type: 'complete', taskId: 'project' }, now).state;
   assert.equal(skillXp(done, 'attention'), 20);
   assert.equal(skillXp(done, 'body'), 0);
@@ -30,7 +29,7 @@ test('one completion awards its own skill once and undo restores earned XP', () 
 test('Baku midnight starts a new list without losing yesterday experience', () => {
   assert.equal(dayKey('2026-11-27T19:59:59Z'), '2026-11-27');
   assert.equal(dayKey('2026-11-27T20:00:00Z'), '2026-11-28');
-  let state = transition(withLegacyPractices(initialState(now)), { type: 'complete', taskId: 'walk' }, now).state;
+  let state = transition(initialState(now), { type: 'complete', taskId: 'walk' }, now).state;
   assert.equal(isCompleted(state, 'walk', nextDay), false);
   state = transition(state, { type: 'complete', taskId: 'walk' }, nextDay).state;
   assert.equal(skillXp(state, 'body'), 20);
@@ -38,13 +37,9 @@ test('Baku midnight starts a new list without losing yesterday experience', () =
 });
 
 test('stale daily controls cannot award or revoke experience after midnight', () => {
-  const first = transition(withLegacyPractices(initialState(now)), { type: 'complete', taskId: 'walk', day: dayKey(now) }, now).state;
-  assert.equal(first.completions.length, 1);
-  assert.equal(totalXp(first), 10);
+  const first = transition(initialState(now), { type: 'complete', taskId: 'walk', day: dayKey(now) }, now).state;
   assert.equal(transition(first, { type: 'complete', taskId: 'walk', day: dayKey(now) }, nextDay).state, first);
   const second = transition(first, { type: 'complete', taskId: 'walk', day: dayKey(nextDay) }, nextDay).state;
-  assert.equal(second.completions.length, 2);
-  assert.equal(totalXp(second), 20);
   assert.equal(transition(second, { type: 'undo', taskId: 'walk', day: dayKey(now) }, nextDay).state, second);
 });
 
@@ -61,10 +56,8 @@ test('removing a custom template preserves historical XP and time snapshots', ()
 });
 
 test('custom tasks reject arbitrary rewards, time and duplicate IDs', () => {
+  const state = initialState(now);
   const input = { type: 'add-task', id: 'new', title: 'Своя практика', skillId: 'craft', xp: 20, minutes: 25 };
-  const added = transition(initialState(now), { ...input, id: 'project' }, now);
-  assert.equal(added.ok, true, added.message);
-  const state = added.state;
   for (const change of [{ xp: 999 }, { skillId: 'unknown' }, { minutes: 0 }, { minutes: 7.5 }, { id: 'project' }, { title: 'a' }]) assert.equal(transition(state, { ...input, ...change }, now).state, state);
 });
 
@@ -121,7 +114,7 @@ test('text stays literal in the domain while unsafe artifact URLs are rejected',
 });
 
 test('validation rejects duplicate completions and unearned title balances', () => {
-  const state = transition(withLegacyPractices(initialState(now)), { type: 'complete', taskId: 'walk' }, now).state;
+  const state = transition(initialState(now), { type: 'complete', taskId: 'walk' }, now).state;
   assert.equal(validState(state), true);
   assert.equal(validState({ ...state, completions: [...state.completions, state.completions[0]] }), false);
   assert.equal(validState({ ...state, perks: ['sight'], activeTitle: 'sight' }), false);

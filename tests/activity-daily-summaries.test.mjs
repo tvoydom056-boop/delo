@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { withLegacyPractices } from './helpers/legacy-practices.mjs';
 import * as fs from 'node:fs/promises';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
@@ -115,7 +114,7 @@ test('net-zero pending award and revocation cannot masquerade as a settled profi
 });
 
 test('manual day and actual grant day differ from late work-day attribution; the snapshot balance is current', async t => {
-  const f = await fixture(t), manual = transition(withLegacyPractices(f.state), { type: 'complete', taskId: 'project' }, new Date(`${since}T10:00:00Z`));
+  const f = await fixture(t), manual = transition(f.state, { type: 'complete', taskId: 'project' }, new Date(`${since}T10:00:00Z`));
   assert.equal(manual.ok, true);
   const awarded = applyActivityResults(manual.state, [result()], new Date('2026-12-02T05:10:00Z'));
   assert.equal(awarded.ok, true); const raw = exportBackup(awarded.state, now), before = digest(raw);
@@ -132,7 +131,7 @@ test('manual day and actual grant day differ from late work-day attribution; the
 });
 
 test('pending revalidation keeps a previously committed contribution and linked/merged receipts are not counted twice', async t => {
-  const f = await fixture(t), manual = transition(withLegacyPractices(f.state), { type: 'complete', taskId: 'project' }, new Date(`${since}T10:00:00Z`)).state;
+  const f = await fixture(t), manual = transition(f.state, { type: 'complete', taskId: 'project' }, new Date(`${since}T10:00:00Z`)).state;
   let current = applyActivityResults(manual, [result()], new Date(`${since}T12:00:00Z`)).state;
   current = applyActivityResults(current, [result(1, { sourceRevision: 2, status: 'pending', proof: null })], now).state;
   const value = confirmedDailyXp({ report: report(since, { results: [result(1, { sourceRevision: 2, status: 'pending', proof: null })] }), profileRaw: exportBackup(current, now), profileId: current.activityProfileId, now });

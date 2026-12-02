@@ -37,10 +37,10 @@ export function journeyResultStrength(state, result) {
   return project?.strengths?.length ? { name: project.strengths[0], source: 'Выбрано для этой цели', skillId: null } : null;
 }
 
-export function journeyModel(state, now = new Date(), { projectId = null } = {}) {
+export function journeyModel(state, now = new Date()) {
   const life = state.life === undefined ? initialLife() : state.life;
   const projects = state.projects || [];
-  const project = projectId === null ? projects.find(item => item.id === life.focus?.projectId) || projects.find(item => item.id === state.selectedProjectId) || projects.find(item => item.status === 'active') || null : projects.find(item => item.id === projectId) || null;
+  const project = projects.find(item => item.id === life.focus?.projectId) || projects.find(item => item.id === state.selectedProjectId) || projects.find(item => item.status === 'active') || null;
   const sphereId = project ? life.projectAreas[project.id] || (life.focus?.projectId === project.id ? life.focus.sphereId : null) : life.focus?.sphereId;
   const sphere = sphereId ? lifeSphere(state, sphereId) : null;
   const tasks = project ? (state.tasks || []).filter(task => task.projectId === project.id) : [];

@@ -8,7 +8,7 @@ import { initialState, transition, STORAGE_KEY, totalXp, validState } from '../d
 import { initialDiscoveryProfile } from '../dist/discovery-core.mjs';
 
 const distRoot = path.resolve(fileURLToPath(new URL('../dist/', import.meta.url)));
-const output = process.env.UX_QA_DIR ? path.resolve(process.env.UX_QA_DIR) : fileURLToPath(new URL('../../../research/game-growth-implementation-2026-11-30/assistant-qa/', import.meta.url));
+const output = fileURLToPath(new URL('../../../research/game-growth-implementation-2026-11-30/assistant-qa/', import.meta.url));
 const mime = { '.html': 'text/html', '.mjs': 'text/javascript', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
 const report = { startedAt: new Date().toISOString(), syntheticData: true, port: null, checks: [], screenshots: [], views: [], focus: [], pageErrors: [], externalRequestsBlocked: [], activityRequestsBlocked: [] };
 const server = http.createServer(async (request, response) => {
@@ -168,7 +168,7 @@ try {
   const preview = page.locator('#assistant-apply-form');
   await expect(preview.locator('[name="items"]:checked')).toHaveCount(1);
   await expect(preview.locator('[name="item-0-doneCriteria"]')).toHaveValue(value.items[0].action.doneCriteria);
-  await expect(preview.locator('fieldset').first()).toContainText('Цель: Проверить идею сервиса · qa-goal-a');
+  await expect(preview.locator('fieldset').first()).toContainText('Дело: Проверить идею сервиса · qa-goal-a');
   const alternatives = preview.locator('details').filter({ has: page.locator('summary', { hasText: 'Другие варианты (1)' }) }).last();
   assert.equal(await alternatives.evaluate(element => element.open), false);
   const basisDetails = preview.locator('fieldset').first().locator('details');

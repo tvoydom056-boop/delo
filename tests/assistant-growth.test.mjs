@@ -185,7 +185,7 @@ test('v2 cannot write to an existing unselected project or a task absent from th
   legacy.version = 1; delete legacy.items[0].basis; delete legacy.items[0].action.doneCriteria;
   const result = applyAssistantProposal(state, legacy, ['growth-item'], now);
   assert.equal(result.ok, true, result.message);
-  assert.match(assistantPreview(state, legacy), /Цель: Другое выбранное ранее дело · other-project/u);
+  assert.match(assistantPreview(state, legacy), /Дело: Другое выбранное ранее дело · other-project/u);
 });
 
 test('v2 allows a new target only when its save-project item is selected in the same proposal', () => {
@@ -198,7 +198,7 @@ test('v2 allows a new target only when its save-project item is selected in the 
   const result = applyAssistantProposal(state, value, ['new-project-item', 'growth-item'], now, { context: prepared });
   assert.equal(result.ok, true, result.message);
   assert.equal(result.state.tasks.find(item => item.id === 'new-project-step').projectId, 'new-target');
-  assert.match(assistantPreview(state, value, { context: prepared }), /Цель: Новая цель · new-target/u);
+  assert.match(assistantPreview(state, value, { context: prepared }), /Дело: Новое дело · new-target/u);
 });
 
 test('profile example alone supports a hypothesis, never interests or obstacles, without changing ratings', () => {

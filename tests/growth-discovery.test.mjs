@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { initialDiscoveryProfile, validDiscoveryProfile, discoveryTransition, discoverySummary, discoveryStrength } from '../dist/discovery-core.mjs';
-import { renderWelcome, renderDiscovery, discoveryForm, discoveryStrengthForm } from '../dist/discovery-ui.mjs';
+import { renderDiscovery, discoveryForm, discoveryStrengthForm } from '../dist/discovery-ui.mjs';
 
 const now = '2026-11-30T09:00:00Z';
 const later = '2026-11-30T10:00:00Z';
@@ -13,15 +13,6 @@ function act(state, action, at = now) {
   assert.deepEqual(state, before);
   return { ...state, discoveryProfile: result.discoveryProfile };
 }
-
-test('the first visit offers both existing entry actions without requiring a profile', () => {
-  const html = renderWelcome();
-  assert.equal((html.match(/data-action="open-discovery"/gu) || []).length, 1);
-  assert.equal((html.match(/data-action="journey-new-goal"/gu) || []).length, 1);
-  assert.doesNotMatch(html, /data-action="discovery-skip"/u);
-  assert.match(html, /aria-labelledby="welcome-title"/u);
-  assert.match(html, /Профиль можно заполнить позже/u);
-});
 
 test('a short profile starts unknown and skipping does not fabricate answers or change legacy progress', () => {
   const state = initial(), profile = initialDiscoveryProfile();
