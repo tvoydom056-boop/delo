@@ -194,7 +194,7 @@ async function navigate(next) { if (!(await flushAnswer())) return; if (page ===
 function renderNavigation() {
   const item = ([id, glyph, label, href]) => href ? `<a class="nav-item" href="${escape(href)}" data-focus="nav-${id}">${icon(glyph)}<span>${label}</span></a>` : `<button type="button" class="nav-item${page === id ? ' active' : ''}" data-action="navigate" data-page="${id}" data-focus="nav-${id}" ${page === id ? 'aria-current="page"' : ''}>${icon(glyph)}<span>${label}</span></button>`;
   const primary = [['home', 'home', 'Главная'], ['profile', 'user', 'Персонаж'], ['life', 'path', 'Сферы'], ['journal', 'journal', 'Журнал']];
-  const arcUrl = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) ? 'http://127.0.0.1:4185/' : './arc/';
+  const arcUrl = 'https://delo-mocha.vercel.app/arc/';
   const secondary = [['practice', 'tool', 'Практики'], ['path', 'path', 'Развитие'], ['checks', 'check', 'Проверки'], ['front', 'tool', 'Фронт', frontSchoolUrl()], ['arc', 'path', 'ARC', arcUrl]];
   return primary.map(item).join('') + `<details class="nav-more"><summary>Ещё</summary><div class="nav-more-items">${secondary.map(item).join('')}</div></details>`;
 }
