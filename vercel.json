@@ -3,5 +3,12 @@
   "framework": null,
   "installCommand": "",
   "buildCommand": "",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/arc",
+      "destination": "/arc/",
+      "permanent": true
+    }
+  ]
 }
