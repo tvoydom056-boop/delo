@@ -1,11 +1,13 @@
 {
   "name": "lichnoe-delo",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "node serve.mjs",
     "start": "node serve.mjs",
+    "cli": "node cli.mjs",
+    "diary:sync": "node activity/run.mjs",
     "test": "node --test tests/*.test.mjs"
   }
 }

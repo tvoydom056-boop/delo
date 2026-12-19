@@ -1,30 +1,29 @@
 <!doctype html>
-<html lang="ru" data-type="software">
+<html lang="ru" data-theme="charcoal">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#191d1c">
-  <meta name="page-type" content="software">
-  <meta name="site-kind" content="gaming">
-  <meta name="description" content="Личный журнал практики: ежедневные задания, навыки, самопроверки и достижения.">
-  <meta property="og:title" content="Личное дело — твоя практика, твой путь">
-  <meta property="og:description" content="Навыки, ежедневные задания и маленькие законченные шаги.">
-  <meta property="og:type" content="website">
-  <meta property="og:image" content="https://lichnoe-delo-psyho.vitalikhgu.chatgpt.site/assets/portrait-atlas.jpg">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="canonical" href="https://lichnoe-delo-psyho.vitalikhgu.chatgpt.site/">
-  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#1c1e1b">
+  <meta name="description" content="Личное дело — локальный трекер целей, честного экранного времени, Замка фокуса и итогов дня.">
+  <title>Личное дело — цели, день и история</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <script>
+    try {
+      var t = localStorage.getItem('lichnoe-delo.ui.theme.v1');
+      if (t === 'paper' || t === 'charcoal') {
+        document.documentElement.dataset.theme = t;
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.content = t === 'paper' ? '#f5f2e9' : '#1c1e1b';
+      }
+    } catch (e) {}
+  </script>
   <link rel="stylesheet" href="./assets/fonts.css">
   <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./profile-ui.css">
-  <title>Личное дело — журнал развития</title>
 </head>
 <body>
-  <a class="skip-link" href="#main">Перейти к содержимому</a>
   <div id="app"></div>
-  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
-  <div id="notice" class="notice" role="status" aria-live="polite" aria-atomic="true"></div>
-  <noscript>Для работы журнала включи JavaScript в браузере.</noscript>
+  <dialog id="modal" class="modal" aria-modal="true"></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script type="module" src="./app.mjs"></script>
 </body>
 </html>

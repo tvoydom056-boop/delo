@@ -1,7 +1,10 @@
 node_modules/
+data/
 artifacts/
 shots/
 .taste-skill/
 .sites-runtime/
 .sites-checkout/
 *.log
+playwright-report/
+test-results/
